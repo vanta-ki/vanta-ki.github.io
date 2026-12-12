@@ -1700,14 +1700,68 @@
   </div>
 
     <div class="web-full" id="web-welcome" hidden>
-    <form class="web-card" id="web-name-form" autocomplete="off">
+    <div class="web-card web-account">
       <span class="wordmark"><svg class="wordmark-logo" viewBox="0 0 32 24" aria-hidden="true"><use href="#logo-v"/></svg>VANTA</span>
-      <h1>Willkommen bei VANTA!</h1>
-      <p>Wie heißt du? VANTA begrüßt dich damit. Dein Name bleibt auf diesem Gerät, ein Konto brauchst du nicht.</p>
-      <label class="field"><span class="field-label">Dein Vorname</span><input id="web-name" name="name" maxlength="30" required autocomplete="given-name" placeholder="Vorname"></label>
-      <p class="form-error" id="web-name-error" role="alert" hidden></p>
-      <button class="btn-primary" type="submit"><span>Los geht's</span></button>
-    </form>
+      <div class="web-tabs" id="web-tabs" role="tablist" aria-label="Anmelden oder Account erstellen">
+        <button type="button" role="tab" id="web-tab-login" aria-controls="web-login" aria-selected="false">Anmelden</button>
+        <button type="button" role="tab" id="web-tab-create" aria-controls="web-create" aria-selected="true">Account erstellen</button>
+      </div>
+
+      <form id="web-login" role="tabpanel" aria-labelledby="web-tab-login" hidden>
+        <h1>Schön, dass du da bist.</h1>
+        <p id="web-login-none">Auf diesem Gerät gibt es noch keinen Account. Ein Account gilt immer nur auf dem Gerät, auf dem du ihn erstellt hast.</p>
+        <label class="field"><span class="field-label">Dein Name</span><input name="name" maxlength="30" required autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false"></label>
+        <label class="field"><span class="field-label">Passwort</span><input name="password" type="password" data-secret maxlength="64" required autocomplete="current-password"></label>
+        <div class="web-line"><label class="web-check"><input type="checkbox" name="stay" checked><span>Angemeldet bleiben</span></label><button class="web-show" type="button" aria-pressed="false">Zeigen</button></div>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn-primary" type="submit"><span>Anmelden</span></button>
+        <button class="web-link" type="button" id="web-forgot-open">Passwort vergessen?</button>
+      </form>
+
+      <form id="web-create" role="tabpanel" aria-labelledby="web-tab-create" hidden>
+        <h1>Willkommen bei VANTA!</h1>
+        <p>Erstell dir einen Account. Er bleibt auf diesem Gerät, eine E-Mail brauchst du nicht.</p>
+        <label class="field"><span class="field-label">Dein Name</span><input name="name" maxlength="30" required autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Vorname oder Spitzname"></label>
+        <label class="field"><span class="field-label">Passwort (mindestens 8 Zeichen)</span><input name="password" type="password" data-secret minlength="8" maxlength="64" required autocomplete="new-password"></label>
+        <label class="field"><span class="field-label">Passwort wiederholen</span><input name="again" type="password" data-secret minlength="8" maxlength="64" required autocomplete="new-password"></label>
+        <div class="web-line"><label class="web-check"><input type="checkbox" name="stay" checked><span>Angemeldet bleiben</span></label><button class="web-show" type="button" aria-pressed="false">Zeigen</button></div>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn-primary" type="submit"><span>Account erstellen</span></button>
+      </form>
+
+      <form id="web-forgot" autocomplete="off" hidden>
+        <h1>Neues Passwort</h1>
+        <p>Dafür brauchst du deinen Notfall-Code. Den hat VANTA dir gezeigt, als du den Account erstellt hast.</p>
+        <label class="field"><span class="field-label">Dein Name</span><input name="name" maxlength="30" required autocomplete="username" autocorrect="off" spellcheck="false"></label>
+        <label class="field"><span class="field-label">Notfall-Code</span><input name="code" maxlength="20" required autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label>
+        <label class="field"><span class="field-label">Neues Passwort (mindestens 8 Zeichen)</span><input name="password" type="password" data-secret minlength="8" maxlength="64" required autocomplete="new-password"></label>
+        <label class="field"><span class="field-label">Neues Passwort wiederholen</span><input name="again" type="password" data-secret minlength="8" maxlength="64" required autocomplete="new-password"></label>
+        <div class="web-line"><span></span><button class="web-show" type="button" aria-pressed="false">Zeigen</button></div>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn-primary" type="submit"><span>Passwort speichern</span></button>
+        <button class="web-link" type="button" id="web-forgot-back">Zurück zum Anmelden</button>
+        <p class="web-small">Code verloren? Dann kann niemand das Passwort zurückholen, auch VANTA nicht. Du kannst aber einen neuen Account erstellen.</p>
+      </form>
+
+      <section id="web-code" hidden>
+        <h1>Dein Notfall-Code</h1>
+        <p>Schreib ihn auf und leg ihn an einen sicheren Ort. Vergisst du dein Passwort, kommst du nur damit wieder in deinen Account. VANTA zeigt ihn nur jetzt.</p>
+        <p class="web-code-text" id="web-code-text"></p>
+        <button class="ghost-btn" type="button" id="web-code-copy">Code kopieren</button>
+        <p class="web-small" id="web-code-said" role="status"></p>
+        <button class="btn-primary" type="button" id="web-code-done"><span>Habe ich aufgeschrieben</span></button>
+      </section>
+
+      <form id="web-upgrade" autocomplete="off" hidden>
+        <h1>Hallo <span id="web-upgrade-name"></span>!</h1>
+        <p>VANTA hat jetzt Accounts. Such dir ein Passwort aus, dann gehört dieser Account dir. Deine Einträge bleiben, wie sie sind.</p>
+        <label class="field"><span class="field-label">Passwort (mindestens 8 Zeichen)</span><input name="password" type="password" data-secret minlength="8" maxlength="64" required autocomplete="new-password"></label>
+        <label class="field"><span class="field-label">Passwort wiederholen</span><input name="again" type="password" data-secret minlength="8" maxlength="64" required autocomplete="new-password"></label>
+        <div class="web-line"><span></span><button class="web-show" type="button" aria-pressed="false">Zeigen</button></div>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn-primary" type="submit"><span>Passwort festlegen</span></button>
+      </form>
+    </div>
   </div>
   <div class="web-full" id="web-elsewhere" hidden>
     <div class="web-card">
@@ -1731,6 +1785,19 @@
       <button class="ghost-btn" type="button" id="web-install-close">Schließen</button>
       <button class="btn-solid" type="button" id="web-install-now" hidden>Jetzt installieren</button>
     </div>
+  </dialog>
+  <dialog class="confirm web-dialog" id="web-account-dialog" aria-labelledby="web-account-title">
+    <form id="web-account-form" autocomplete="off">
+      <h2 class="confirm-title" id="web-account-title"></h2>
+      <p class="confirm-text" id="web-account-text"></p>
+      <div id="web-account-fields"></div>
+      <p class="web-code-text" id="web-account-code" hidden></p>
+      <p class="form-error" id="web-account-error" role="alert" hidden></p>
+      <div class="confirm-actions">
+        <button class="ghost-btn" type="button" id="web-account-close">Abbrechen</button>
+        <button class="btn-solid" type="submit" id="web-account-go"></button>
+      </div>
+    </form>
   </dialog>
 
   <script type="module" src="start.js"></script>
