@@ -1,0 +1,4 @@
+# Search engines may read the whole VANTA website.
+User-agent: *
+Allow: /
+Sitemap: https://vanta-ki.github.io/sitemap.xml

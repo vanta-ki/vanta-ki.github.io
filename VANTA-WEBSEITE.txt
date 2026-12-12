@@ -1,0 +1,2 @@
+Diese Webseite baut VANTA selbst (scripts/make-download.sh) und lädt sie mit
+scripts/mac/webseite-online.sh hoch. Bitte nicht von Hand ändern.

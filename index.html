@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VANTA: Schulhelfer mit KI</title>
+<meta name="claude:search" content="Webseite von VANTA, einem kostenlosen Schul- und Alltagshelfer mit KI. Dunkles, schwarz-weißes Design mit leuchtendem Stern-Symbol. Man startet VANTA Web direkt im Browser (die KI läuft auf dem Handy oder Computer selbst) oder lädt die volle VANTA für Mac und Windows herunter. Mit Live-Vorführung des Chats, Funktionen, Anleitung in fünf Schritten, Handy-Wegen (Startbildschirm, WLAN, Tailscale) und Fragen.">
+<meta name="description" content="VANTA ist ein kostenloser Schulhelfer mit KI: Hausaufgaben-Hilfe, die erst erklärt, dazu Aufgaben und Einkaufslisten. Sofort im Browser auf Handy und Computer oder als volle Version für Mac und PC. Ohne Abo, ohne Konto, ohne Werbung.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0D0D0D">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="VANTA: Schulhelfer mit KI">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="VANTA">
+<meta property="og:description" content="Gratis auf fast jedem Gerät: VANTA erklärt Hausaufgaben, plant Aufgaben und läuft auf deinem eigenen Handy oder Computer.">
+<link rel="icon" href="web/icon-192.png">
+<link rel="apple-touch-icon" href="web/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<link rel="canonical" href="https://vanta-ki.github.io/">
+<meta property="og:url" content="https://vanta-ki.github.io/">
+<meta property="og:image" content="https://vanta-ki.github.io/bilder/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VANTA, dein Schulhelfer mit KI. Gratis auf Handy und Computer.">
+<meta name="twitter:image" content="https://vanta-ki.github.io/bilder/vorschau.jpg">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5c.6 4.6 4.9 8.9 9.5 9.5-4.6.6-8.9 4.9-9.5 9.5-.6-4.6-4.9-8.9-9.5-9.5 4.6-.6 8.9-4.9 9.5-9.5z" fill="currentColor"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 19h19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M6 11H5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 5 20h14a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 19 11h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<nav id="nav" aria-label="Seite">
+  <div class="wrap">
+    <a class="mark" href="#top"><img src="web/icon-192.png" alt="" width="30" height="30"><span>VANTA</span></a>
+    <div class="links"><a href="web/">VANTA Web</a><a href="#film">Film</a><a href="#kann">Funktionen</a><a href="#installieren">Installieren</a><a href="#handy">Handy</a><a href="eltern.html">Für Eltern</a><a href="#fragen">Fragen</a></div>
+    <a class="btn small" href="#laden"><svg aria-hidden="true"><use href="#i-down"/></svg>Holen</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="aura" aria-hidden="true"></div>
+  <img class="hero-art" src="art/hero-start.webp" alt="" width="1440" height="400">
+  <div class="wrap">
+    <a class="eyebrow" href="web/"><span class="dot" aria-hidden="true"></span><b>Neu:</b> VANTA läuft jetzt auch im Browser, auf fast jedem Handy</a>
+    <h1>Dein Schulhelfer mit KI. <span class="shine">Gratis. Überall.</span></h1>
+    <p class="lead">VANTA erklärt Hausaufgaben Schritt für Schritt und sagt die Lösung erst, wenn du sie willst. Dazu Aufgaben und Einkaufslisten. Die KI läuft auf deinem eigenen Gerät: ohne Abo, ohne Konto, ohne Werbung.</p>
+    <div class="ctas">
+      <a class="btn" href="web/"><svg aria-hidden="true"><use href="#i-play"/></svg>VANTA Web starten</a>
+      <a class="btn ghost" href="#laden"><svg aria-hidden="true"><use href="#i-down"/></svg>Aufs Handy oder auf den PC</a>
+    </div>
+    <div class="trust">
+      <span><svg aria-hidden="true"><use href="#i-check"/></svg>Handy, PC und Mac</span>
+      <span><svg aria-hidden="true"><use href="#i-check"/></svg>0 € für immer</span>
+      <span><svg aria-hidden="true"><use href="#i-check"/></svg>Deine Daten bleiben bei dir</span>
+    </div>
+  </div>
+</header>
+
+<div class="ticker" aria-hidden="true">
+  <div class="track">
+    <span>Hausaufgaben erklären</span><span>Rechnen ohne Fehler</span><span>Brüche und Prozent</span><span>Englisch üben</span><span>Aufgaben in einem Satz</span><span>Einkaufsliste</span><span>Läuft ohne Internet</span><span>Keine Werbung</span><span>Kein Konto</span>
+    <span>Hausaufgaben erklären</span><span>Rechnen ohne Fehler</span><span>Brüche und Prozent</span><span>Englisch üben</span><span>Aufgaben in einem Satz</span><span>Einkaufsliste</span><span>Läuft ohne Internet</span><span>Keine Werbung</span><span>Kein Konto</span>
+  </div>
+</div>
+
+<section class="band" id="film" aria-labelledby="film-title" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker">Der Film</span>
+      <h2 id="film-title">VANTA in einer Minute.</h2>
+    </div>
+    <div class="film reveal">
+      <video id="film-video" playsinline preload="none" poster="film/poster.jpg" width="1280" height="720" aria-label="Werbefilm über VANTA, mit Musik, ohne Sprache">
+        <source src="film/vanta-werbung.mp4" type="video/mp4">
+      </video>
+      <button class="film-play" id="film-play" type="button" aria-label="Film abspielen"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="demo-title">
+  <div class="wrap">
+    <div class="demo-head reveal">
+      <div>
+        <span class="kicker">Live</span>
+        <h2 id="demo-title">Erst verstehen,<br>dann lösen.</h2>
+      </div>
+      <p class="lead" style="max-width:44ch">So hilft VANTA AI: Sie zeigt den Weg und fragt nach, ob du den letzten Schritt selbst schaffst. Die Lösung gibt es, wenn du sie willst.</p>
+    </div>
+    <div class="stage reveal" aria-label="VANTA auf einem Laptop und einem Handy">
+      <div class="laptop">
+        <div class="screen">
+          <div class="app">
+            <div class="side" aria-hidden="true"><b>VANTA</b><span class="on">VANTA AI</span><span>Aufgaben</span><span>Kalender</span><span>Einkauf</span><span>Gruppen</span><span>Verbinden</span></div>
+            <div class="chat" id="demo-chat">
+              <div class="msg me">Was ist 3/4 von 20?</div>
+              <div class="msg ai"><small>VANTA AI</small><span data-type>Teil die 20 zuerst in 4 gleiche Teile: 20 : 4 = 5. Das ist ein Viertel. Drei Viertel sind dann 3 solche Teile.</span></div>
+              <div class="msg ai"><span data-type>Rechnest du den letzten Schritt selbst? Oder soll ich dir die Lösung sagen?</span></div>
+              <div class="ask">Frag VANTA etwas …</div>
+            </div>
+          </div>
+        </div>
+        <div class="base"></div>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="in">
+          <div class="notch"></div>
+          <h4>Heute</h4>
+          <div class="row done">Vokabeln Unit 4<em>Fertig</em></div>
+          <div class="row">Mathe S. 42<em>In Arbeit</em></div>
+          <div class="row">Fußball-Training<em>17:30</em></div>
+          <div class="row">Milch, Äpfel, Brot<em>Einkauf</em></div>
+          <div class="tabs"><b>Start</b><span>Chat</span><span>Plan</span><span>Profil</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="cap">Echte Antwort-Art von VANTA. Rechnungen prüft VANTA selbst nach, damit die Zahlen stimmen.</p>
+  </div>
+</section>
+
+<section class="band" id="laden" aria-labelledby="laden-title" style="padding-top:0">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker">Holen</span>
+      <h2 id="laden-title">Wähl dein Gerät.</h2>
+    </div>
+    <div class="choose">
+      <article class="dev glow phone-card reveal" aria-labelledby="h-handy">
+        <div class="big"><svg aria-hidden="true"><use href="#i-phone"/></svg><h3 id="h-handy">Handy</h3><span class="tag">Sofort</span></div>
+        <p>VANTA Web läuft direkt im Browser deines Handys. Die KI kommt einmal aufs Handy und rechnet dort, auch ohne Internet. Mit einem Tipp wird es eine App auf dem Startbildschirm.</p>
+        <a class="btn" href="web/#installieren"><svg aria-hidden="true"><use href="#i-down"/></svg>Aufs Handy holen</a>
+        <a class="btn ghost" href="web/">Erst mal ausprobieren</a>
+        <ul class="facts">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>iPhone mit iOS 26 oder Android mit aktuellem Chrome</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>KI einmal laden: etwa 1 bis 2,4 GB, am besten im WLAN</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Kein App Store, kein Konto</li>
+        </ul>
+        <div class="qr-wrap"><div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" shape-rendering="crispEdges"><path fill="#f4f4f4" d="M0 0h35v35H0z"/><path stroke="#0d0d0d" d="M1 1.5h7m1 0h1m1 0h3m1 0h4m3 0h1m1 0h2m1 0h7M1 2.5h1m5 0h1m2 0h1m6 0h2m1 0h4m3 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m2 0h2m2 0h1m1 0h1m6 0h2m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h2m1 0h5m1 0h1m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m4 0h2m3 0h4m2 0h1m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h2m1 0h1m2 0h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m2 0h1m3 0h4m2 0h1m2 0h1M1 9.5h1m3 0h1m1 0h4m1 0h2m1 0h1m2 0h1m1 0h11m2 0h1M2 10.5h5m1 0h1m1 0h3m1 0h4m1 0h1m4 0h1m1 0h1m3 0h3M3 11.5h1m1 0h1m1 0h1m1 0h2m1 0h1m3 0h1m1 0h1m3 0h3m1 0h2m2 0h1m1 0h1M2 12.5h1m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m2 0h2m1 0h2m1 0h2m6 0h1M3 13.5h2m1 0h3m2 0h5m3 0h3m3 0h1m1 0h1m1 0h2m1 0h1M2 14.5h1m1 0h1m5 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m1 0h1m1 0h1M2 15.5h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m2 0h1m2 0h10M1 16.5h2m3 0h1m3 0h1m1 0h1m5 0h1m1 0h3m1 0h4M1 17.5h4m2 0h4m1 0h1m1 0h6m2 0h2m3 0h1m1 0h2m1 0h1M1 18.5h1m7 0h1m1 0h3m1 0h5m2 0h1m1 0h1m5 0h3M2 19.5h1m1 0h4m6 0h3m2 0h1m1 0h1m2 0h1m2 0h2m1 0h1m1 0h1M1 20.5h3m1 0h1m2 0h1m2 0h3m1 0h1m7 0h1m1 0h2m1 0h1m3 0h2M1 21.5h3m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3m5 0h3m1 0h1m1 0h2m1 0h2M1 22.5h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h2m3 0h5m1 0h1m1 0h1m1 0h1m2 0h2M3 23.5h1m3 0h1m1 0h1m1 0h2m2 0h2m2 0h1m1 0h4m1 0h1m2 0h1m1 0h2M3 24.5h1m1 0h1m3 0h1m1 0h2m1 0h5m3 0h1m4 0h3M1 25.5h2m1 0h1m1 0h6m1 0h1m4 0h1m1 0h3m2 0h6M9 26.5h2m1 0h1m1 0h1m1 0h1m2 0h1m5 0h1m3 0h1m1 0h2M1 27.5h7m1 0h2m1 0h1m3 0h1m1 0h1m2 0h3m1 0h1m1 0h1m1 0h2M1 28.5h1m5 0h1m4 0h1m5 0h5m2 0h1m3 0h1m2 0h2M1 29.5h1m1 0h3m1 0h1m1 0h1m1 0h4m1 0h1m2 0h3m3 0h6M1 30.5h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h4m1 0h6M1 31.5h1m1 0h3m1 0h1m3 0h3m3 0h2m1 0h1m3 0h1m2 0h4M1 32.5h1m5 0h1m2 0h1m3 0h2m2 0h6m1 0h2M1 33.5h7m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m2 0h5m1 0h1m5 0h1"/></svg>
+<p><b>Am Computer?</b> Scann den Code mit dem Handy, dann öffnet sich VANTA Web dort.</p></div></div>
+      </article>
+      <article class="dev glow reveal" aria-labelledby="h-pc">
+        <div class="big"><svg aria-hidden="true"><use href="#i-laptop"/></svg><h3 id="h-pc">PC oder Mac</h3><span class="tag">Volle Version</span></div>
+        <p>Die volle VANTA mit Kalender, Gruppen, Erinnerungen und der stärksten KI. Einmal einrichten, dann startet sie von selbst. Handys verbinden sich damit.</p>
+        <a class="btn" href="VANTA.zip" download><svg aria-hidden="true"><use href="#i-down"/></svg>VANTA herunterladen</a>
+        <p class="meta">Version 0.21.5 · 30 MB · eine Datei für Mac und Windows</p>
+        <ul class="facts">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Mac mit Apple-Chip oder Windows-PC, mindestens 8 GB Arbeitsspeicher</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Etwa 20 Minuten zum Einrichten, am besten mit einem Erwachsenen</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Oder ohne Installieren: <a href="web/">VANTA Web im Browser</a></span></li>
+        </ul>
+        <button class="btn ghost only-phone" type="button" id="copy-link"><svg aria-hidden="true"><use href="#i-share"/></svg>Link für den PC schicken</button>
+        <p class="meta" id="copy-state" role="status"></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ansehen" aria-labelledby="tour-title" style="padding-top:0">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker">So sieht's aus</span>
+      <h2 id="tour-title">VANTA Web auf dem Handy.</h2>
+      <p class="lead" style="margin-top:16px">Echte Bilder aus VANTA Web auf einem iPhone. Rechnungen erklärt VANTA selbst, Schritt für Schritt, und prüft dein Ergebnis.</p>
+    </div>
+    <div class="shots">
+      <figure class="shot reveal"><div class="frame"><img src="bilder/web-chat.png" alt="VANTA AI erklärt 3/4 von 20 Schritt für Schritt und sagt bei der Antwort 15: Richtig." width="780" height="1328" loading="lazy"></div><figcaption><h3>Erklärt, statt vorzusagen</h3><p>Den letzten Schritt rechnest du selbst. VANTA sagt dir, ob es stimmt.</p></figcaption></figure>
+      <figure class="shot reveal"><div class="frame"><img src="bilder/web-aufgaben.png" alt="Aufgaben-Liste mit vier Einträgen, zwei davon abgehakt." width="780" height="1328" loading="lazy"></div><figcaption><h3>Aufgaben abhaken</h3><p>Hausaufgaben eintragen und abhaken. Oder im Chat: „Neue Aufgabe Mathe S. 42“.</p></figcaption></figure>
+      <figure class="shot reveal"><div class="frame"><img src="bilder/web-einkauf.png" alt="Einkaufsliste mit Milch, Äpfeln, Vollkornbrot, Nudeln und Tomaten." width="780" height="1328" loading="lazy"></div><figcaption><h3>Einkaufsliste</h3><p>„Setz Milch auf die Einkaufsliste“, und schon steht sie drauf.</p></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="kann" aria-labelledby="kann-title" style="padding-top:0">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker">Funktionen</span>
+      <h2 id="kann-title">Alles für die Schule.<br>An einem Ort.</h2>
+    </div>
+    <div class="bento">
+      <article class="tile pic glow t-a reveal"><img src="art/hero-start.webp" alt="" loading="lazy"><h3>Hausaufgaben verstehen</h3><p>VANTA AI erklärt den Weg, statt nur die Lösung hinzuschreiben. Rechnungen, Brüche und Prozent rechnet VANTA selbst nach, die volle VANTA auch Zeitformen und Rechtschreibung.</p></article>
+      <article class="tile pic glow t-b reveal"><img src="art/hero-aufgaben.webp" alt="" loading="lazy"><h3>Aufgaben in einem Satz</h3><p>„Neue Aufgabe Mathe S. 42“, fertig.</p></article>
+      <article class="tile pic glow t-c reveal"><img src="art/hero-einkauf.webp" alt="" loading="lazy"><h3>Einkaufsliste</h3><p>„Setz Milch und Brot auf die Einkaufsliste.“</p></article>
+      <article class="tile pic glow t-d reveal"><img src="art/hero-gruppen.webp" alt="" loading="lazy"><h3>Gruppen</h3><p>Klasse oder Verein: Mitteilungen, Termine, Hausaufgaben. In der vollen VANTA.</p></article>
+      <article class="tile pic glow t-e reveal"><img src="art/hero-sicherheit.webp" alt="" loading="lazy"><h3>Sicher für Kinder</h3><p>Bei Sorgen nennt VANTA sofort echte Hilfe-Nummern.</p></article>
+      <article class="tile glow t-f reveal"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><div><h3>Deine Daten bleiben bei dir</h3><p>Keine Cloud, kein Konto, keine Werbung. Fragen, Chats und Listen bleiben auf deinem Gerät. Die KI läuft dort auch ohne Internet.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="wie" aria-labelledby="wie-title">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker">Wie geht das?</span>
+      <h2 id="wie-title">KI ohne Cloud.<br>Direkt auf deinem Gerät.</h2>
+      <p class="lead" style="margin-top:16px">Die meisten KI-Apps schicken jede Frage über das Internet an riesige Computer einer Firma. VANTA lädt die KI einmal auf dein Gerät. Danach rechnet der Chip in deinem Handy oder Computer die Antwort selbst.</p>
+    </div>
+    <div class="compare">
+      <div class="card reveal">
+        <span class="n">Viele KI-Apps</span>
+        <div class="flow"><span class="node">Deine Frage</span><span class="arrow" aria-hidden="true">→</span><span class="node">Internet</span><span class="arrow" aria-hidden="true">→</span><span class="node">Rechenzentrum</span><span class="arrow" aria-hidden="true">→</span><span class="node">Antwort</span></div>
+        <ul class="pros"><li class="minus">Oft nur mit Konto, Abo oder Werbung</li><li class="minus">Deine Fragen gehen an eine Firma</li><li class="minus">Ohne Internet geht nichts</li></ul>
+      </div>
+      <div class="card hi glow reveal">
+        <span class="n">VANTA</span>
+        <div class="flow"><span class="node">Deine Frage</span><span class="arrow" aria-hidden="true">→</span><span class="node">KI auf deinem Gerät</span><span class="arrow" aria-hidden="true">→</span><span class="node">Antwort</span></div>
+        <ul class="pros"><li>Gratis, ohne Konto und ohne Werbung</li><li>Deine Fragen bleiben auf deinem Gerät</li><li>Nach dem ersten Laden geht es auch offline</li></ul>
+      </div>
+    </div>
+    <p class="cap">Der Preis dafür: Eine KI, die auf ein Handy passt, ist kleiner als die riesigen KIs im Internet und irrt sich öfter. Darum rechnet VANTA Mathe selbst, und für Sorgen hat es feste, sorgfältig geschriebene Antworten mit echten Hilfe-Nummern.</p>
+  </div>
+</section>
+
+<div class="wrap reveal">
+  <div class="nums">
+    <div><b>0 €</b><span>für immer, ohne Abo</span></div>
+    <div><b>0</b><span>Werbung und Tracker</span></div>
+    <div><b>100 %</b><span>auf deinem Gerät</span></div>
+    <div><b>3</b><span>Geräte: Handy, PC, Mac</span></div>
+  </div>
+</div>
+
+<section class="band" id="installieren" aria-labelledby="inst-title">
+  <div class="wrap split">
+    <div class="reveal">
+      <span class="kicker">PC oder Mac</span>
+      <h2 id="inst-title">So installierst du die volle VANTA.</h2>
+      <p class="lead">Fünf Schritte. Beim Installieren fragt der Computer nach dem Admin-Passwort: Das tippt ein Erwachsener.</p>
+      <div class="seg" role="group" aria-label="Computer wählen">
+        <button type="button" id="os-mac" aria-pressed="true">Mac</button>
+        <button type="button" id="os-win" aria-pressed="false">Windows</button>
+      </div>
+    </div>
+    <ol class="steps reveal">
+      <li>
+        <h3>Ollama installieren, die Gratis-KI</h3>
+        <p data-os="mac">Ollama laden, in den Ordner Programme ziehen und einmal öffnen. Danach siehst du oben rechts in der Menüleiste ein Lama.</p>
+        <p data-os="win" hidden>Ollama laden und installieren. Danach siehst du unten rechts neben der Uhr ein Lama.</p>
+        <div class="btns"><a class="btn ghost small" href="https://ollama.com/download" rel="noopener">ollama.com/download</a></div>
+      </li>
+      <li>
+        <h3>Node.js installieren</h3>
+        <p>Das Programm, mit dem VANTA läuft. Nimm die Version mit „LTS“ und klick dich durch das Installieren.</p>
+        <div class="btns"><a class="btn ghost small" href="https://nodejs.org/de/download" rel="noopener">nodejs.org</a></div>
+      </li>
+      <li>
+        <h3>VANTA herunterladen und entpacken</h3>
+        <p>Die Datei <code>VANTA.zip</code> landet in deinem Ordner Downloads. Doppelklicke darauf (Windows: Rechtsklick → „Alle extrahieren“). Dann gibt es dort den Ordner <code>VANTA</code>.</p>
+        <div class="btns"><a class="btn small" href="VANTA.zip" download><svg aria-hidden="true"><use href="#i-down"/></svg>VANTA.zip (30 MB)</a></div>
+      </li>
+      <li>
+        <h3>VANTA einrichten</h3>
+        <p data-os="mac">Im Ordner <code>VANTA</code> auf <b>VANTA einrichten</b> doppelklicken. Das kopiert VANTA in deinen Benutzerordner, lädt die KI (etwa 3 GB, 10 bis 30 Minuten) und startet VANTA. Ab dann startet sie bei jeder Anmeldung von selbst.</p>
+        <p data-os="win" hidden>Im Ordner <code>VANTA</code> auf <b>VANTA einrichten.cmd</b> doppelklicken. Das kopiert VANTA in deinen Benutzerordner, lädt die KI (etwa 3 GB, 10 bis 30 Minuten) und startet VANTA. Ab dann startet sie bei jeder Anmeldung von selbst.</p>
+        <p class="note" data-os="mac">Sagt der Mac, die Datei kann nicht geöffnet werden? Dann <b>Systemeinstellungen → Datenschutz &amp; Sicherheit</b> öffnen, ganz nach unten scrollen und <b>Dennoch öffnen</b> drücken.</p>
+        <p class="note" data-os="win" hidden>Zeigt Windows „Der Computer wurde durch Windows geschützt“? Dann <b>Weitere Informationen → Trotzdem ausführen</b>. Das Einrichten unter Windows ist neu: Klappt etwas nicht, sag der Person Bescheid, von der du den Link hast.</p>
+      </li>
+      <li>
+        <h3>Dein Profil anlegen</h3>
+        <p>VANTA öffnet sich im Browser unter <code>http://localhost:4820</code>. Gib dir einen Namen und eine PIN. Das erste Profil ist der <b>Owner</b>: Du verwaltest deine VANTA und kannst später Familie oder Freunde dazuholen.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="handy" aria-labelledby="handy-title" style="padding-top:0">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker">Handy</span>
+      <h2 id="handy-title">VANTA in der Hosentasche.</h2>
+      <p class="lead" style="margin-top:16px">Im App Store gibt es VANTA nicht, und das ist Absicht: kein Konto, keine Gebühren. VANTA Web kommt direkt aus dem Browser als App auf deinen Startbildschirm. Wer die volle VANTA am Computer hat, verbindet das Handy damit.</p>
+    </div>
+    <div class="ways">
+      <div class="card hi glow reveal">
+        <span class="n">Weg 1 · ohne Computer</span>
+        <h3>VANTA Web als App</h3>
+        <ol>
+          <li>Auf <b>Aufs Handy holen</b> tippen, dann in VANTA Web <b>KI laden</b> (einmal etwa 1 bis 2,4 GB, am besten im WLAN).</li>
+          <li class="home-tip"><b>iPhone:</b> in Safari auf <b>Teilen</b> tippen (das Quadrat mit Pfeil, unten in der Leiste oder im Menü •••), dann „Zum Home-Bildschirm“. <b>Android:</b> „Installieren“ tippen oder Menü ⋮ → „Zum Startbildschirm hinzufügen“.</li>
+          <li>Fertig: VANTA öffnet sich wie jede App. Die Handy-KI ist kleiner als die KI der vollen VANTA und irrt sich öfter.</li>
+        </ol>
+        <a class="btn small" href="web/#installieren">Aufs Handy holen</a>
+      </div>
+      <div class="card glow reveal">
+        <span class="n">Weg 2 · zu Hause</span>
+        <h3>Mit deiner VANTA im WLAN</h3>
+        <ol>
+          <li>In VANTA am Computer den Tab <b>Verbinden</b> öffnen und dein WLAN freigeben.</li>
+          <li>Mit dem Handy den QR-Code scannen und anmelden.</li>
+          <li>Erinnerungen aufs Handy: die kostenlose App <b>ntfy</b>.</li>
+        </ol>
+        <p>Lädt es nicht? Im Ordner VANTA <b>Handy freischalten</b> doppelklicken.</p>
+      </div>
+      <div class="card glow reveal">
+        <span class="n">Weg 3 · unterwegs</span>
+        <h3>Mit Tailscale überall</h3>
+        <p>Kostenlos, ein privates Netz nur für deine Geräte. Jeder richtet es für sich selbst ein, mit einem Erwachsenen:</p>
+        <ol>
+          <li>Tailscale auf Computer und Handy, mit <b>demselben Konto</b>.</li>
+          <li>In VANTA unter <b>Verbinden → Überall nutzen</b> einschalten und den QR-Code scannen.</li>
+        </ol>
+        <a class="btn ghost small" href="https://tailscale.com/download" rel="noopener">tailscale.com/download</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="teilen" aria-labelledby="teilen-title" style="padding-bottom:clamp(56px,8vw,120px)">
+  <div class="sharebox glow reveal">
+    <div>
+      <span class="kicker">Weitersagen</span>
+      <h2 id="teilen-title">Schick VANTA deinen Freunden.</h2>
+      <p class="lead">Ein Link reicht. Wer ihn öffnet, kann VANTA Web sofort benutzen, auf fast jedem Handy und Computer. Gratis, ohne Konto.</p>
+      <div class="ctas"><button class="btn" type="button" id="share-site"><svg aria-hidden="true"><use href="#i-share"/></svg>Link teilen</button><button class="btn ghost" type="button" id="copy-site">Link kopieren</button></div>
+      <p class="meta" id="share-state" role="status" style="margin-top:12px"></p>
+    </div>
+    <div class="qr-big"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#f4f4f4" d="M0 0h31v31H0z"/><path stroke="#0d0d0d" d="M1 1.5h7m4 0h2m2 0h2m1 0h3m1 0h7M1 2.5h1m5 0h1m2 0h2m1 0h1m4 0h2m1 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h3m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m7 0h3m1 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h3m1 0h4m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m4 0h5m4 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m3 0h2m1 0h1m2 0h1M1 9.5h1m1 0h5m2 0h4m1 0h2m1 0h1m1 0h1m2 0h5M1 10.5h1m2 0h3m2 0h2m5 0h10m3 0h1M3 11.5h2m1 0h2m2 0h3m6 0h1m2 0h1m2 0h1M4 12.5h3m1 0h1m1 0h2m3 0h1m1 0h1m3 0h1m2 0h3m1 0h1M2 13.5h1m1 0h4m1 0h4m4 0h2m2 0h2m1 0h1m1 0h2M1 14.5h1m3 0h2m1 0h1m4 0h4m1 0h8m3 0h1M1 15.5h1m1 0h1m3 0h1m6 0h5m2 0h1m1 0h1m2 0h2M1 16.5h2m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m7 0h1m3 0h1M1 17.5h4m1 0h2m4 0h1m2 0h2m1 0h3m5 0h2M1 18.5h2m2 0h1m2 0h3m1 0h2m2 0h10m1 0h1m1 0h1M1 19.5h1m3 0h3m3 0h1m1 0h1m4 0h1m2 0h5m1 0h1M1 20.5h1m1 0h2m1 0h1m2 0h1m1 0h2m2 0h1m1 0h1m2 0h2m1 0h1m1 0h1m2 0h1M1 21.5h1m2 0h4m3 0h1m1 0h1m3 0h1m1 0h1m1 0h5m1 0h3M9 22.5h3m1 0h4m1 0h2m1 0h1m3 0h5M1 23.5h7m3 0h1m1 0h6m1 0h2m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h4m3 0h1m3 0h1M1 25.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h2m4 0h5m1 0h3M1 26.5h1m1 0h3m1 0h1m1 0h1m2 0h1m3 0h2m1 0h1m1 0h1m4 0h2M1 27.5h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h1m3 0h10M1 28.5h1m5 0h1m2 0h2m2 0h1m2 0h1m3 0h3m2 0h1m1 0h1M1 29.5h7m1 0h1m2 0h3m2 0h1m1 0h1m4 0h4"/></svg>
+<p>Scannen, und die Seite ist auf dem Handy.</p></div>
+  </div>
+</section>
+
+<section class="band" id="fragen" aria-labelledby="fragen-title" style="padding-top:0">
+  <div class="wrap split">
+    <div class="reveal">
+      <span class="kicker">Fragen</span>
+      <h2 id="fragen-title">Gut zu wissen.</h2>
+    </div>
+    <div class="reveal">
+      <details><summary>Ist VANTA für Kinder geeignet?</summary><p>VANTA ist für Schulkinder gebaut: Hausaufgaben werden erklärt statt vorgesagt, es gibt keine Werbung, keine Käufe und keinen Chat mit Fremden, und bei Sorgen nennt VANTA echte Hilfe-Nummern. Eine KI kann sich aber irren. Alles für Eltern und Lehrkräfte, auch zum Datenschutz: <a href="eltern.html">VANTA für Eltern</a>.</p></details>
+      <details><summary>Kostet VANTA etwas?</summary><p>Nein. VANTA, VANTA Web, Ollama, Node.js und Tailscale sind kostenlos. Die KI läuft auf deinem eigenen Gerät, darum gibt es kein Abo.</p></details>
+      <details><summary>Geht VANTA auch nur auf dem Handy?</summary><p>Ja, mit <a href="web/">VANTA Web</a>. Es läuft im Browser, und die KI rechnet auf dem Handy selbst. Bei ChatGPT rechnen riesige Computer der Firma, bei VANTA dein eigenes Gerät, darum ist es gratis und privat. Die Handy-KI ist kleiner und irrt sich öfter. Kalender, Gruppen, Erinnerungen und Bilder gibt es in der vollen VANTA für den Computer.</p></details>
+      <details><summary>VANTA Web oder volle VANTA?</summary><p><b>VANTA Web:</b> sofort, ohne Installieren, auf Handy und Computer. VANTA AI, Aufgaben, Einkaufsliste. Daten bleiben im Browser des Geräts. <b>Volle VANTA:</b> einmal auf dem Mac oder PC einrichten. Dazu Kalender, Gruppen, Freunde-Chat, Erinnerungen, Profile für die Familie und die stärkste KI. Handys verbinden sich damit.</p></details>
+      <details><summary>Warum lädt die KI so lange?</summary><p>Beim ersten Mal kommt die ganze KI auf dein Gerät: bei VANTA Web am Handy etwa 1,1 GB (auf neuen Handys mit viel Speicher und am Computer etwa 2,4 GB), bei der vollen VANTA etwa 3 GB. Das dauert im WLAN ein paar Minuten. Danach startet sie in Sekunden, auch ohne Internet. Leg VANTA Web auf den Startbildschirm, dann bleibt die KI gespeichert.</p></details>
+      <details><summary>Brauche ich Internet?</summary><p>Nur zum ersten Laden. Danach gehen Chat, Hausaufgaben und Listen ohne Internet. Die volle VANTA braucht Internet nur fürs Wetter, für Wikipedia, für Nachrichten aufs Handy und um nach Updates zu suchen.</p></details>
+      <details><summary>Wo sind meine Daten?</summary><p>VANTA Web: nur im Browser deines Geräts. Volle VANTA: nur auf deinem Computer, im Ordner <code>VANTA/data</code>, mit täglicher Sicherung. Niemand sonst sieht deine Einträge, auch nicht die Person, die VANTA gebaut hat.</p></details>
+      <details><summary>Ist das sicher?</summary><p>Die volle VANTA ist nur auf deinem Computer da. Andere Geräte kommen nur herein, wenn du dein WLAN freigibst, und unterwegs nur deine eigenen Geräte über Tailscale. Jede Person hat ihr eigenes Profil mit PIN. Bei Sorgen nennt VANTA echte Hilfe-Nummern wie die Nummer gegen Kummer (116 111).</p></details>
+      <details><summary>Wie bekomme ich eine neue Version?</summary><p>VANTA Web holt sich neue Versionen von selbst. Für die volle VANTA die neue <code>VANTA.zip</code> von hier laden, entpacken und wieder <b>VANTA einrichten</b> doppelklicken. Deine Daten bleiben, wo sie sind.</p></details>
+      <details><summary>Wie werde ich VANTA wieder los?</summary><p>VANTA Web: in VANTA unter <b>Info → Alles löschen</b> und <b>KI vom Gerät löschen</b>, dann das Symbol vom Startbildschirm entfernen. Volle VANTA: im Ordner VANTA <b>VANTA beenden</b> und <b>VANTA Autostart aus</b> doppelklicken, dann den Ordner <code>VANTA</code> in deinem Benutzerordner (und den in Downloads) in den Papierkorb legen. Achtung: Im Unterordner <code>data</code> liegen deine Einträge.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" style="padding-bottom:clamp(56px,8vw,110px)" aria-labelledby="final-title">
+  <div class="final reveal">
+    <img src="art/hero-start.webp" alt="" loading="lazy">
+    <span class="kicker">Los geht's</span>
+    <h2 id="final-title">Mach deine Hausaufgaben mit VANTA.</h2>
+    <p class="lead">Kostenlos, ohne Konto, auf deinem Handy oder Computer. Sofort starten.</p>
+    <div class="ctas">
+      <a class="btn" href="web/"><svg aria-hidden="true"><use href="#i-play"/></svg>VANTA Web starten</a>
+      <a class="btn ghost" href="#laden">Herunterladen</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>VANTA 0.21.5 · Stand 12.12.2026 · Ein Schülerprojekt, kostenlos und ohne Gewähr.</span>
+    <span><a href="eltern.html">Für Eltern</a> · <a href="eltern.html#daten">Datenschutz</a> · <a href="web/">VANTA Web</a> · <a href="https://ollama.com" rel="noopener">Ollama</a> · <a href="https://nodejs.org" rel="noopener">Node.js</a> · <a href="https://tailscale.com" rel="noopener">Tailscale</a></span>
+  </div>
+</footer>
+
+<script>
+// the film: a big play button, after the first tap the normal controls
+const filmVideo = document.getElementById('film-video'), filmPlay = document.getElementById('film-play');
+filmPlay.addEventListener('click', () => { filmVideo.controls = true; filmPlay.hidden = true; filmVideo.play(); });
+filmVideo.addEventListener('play', () => { filmPlay.hidden = true; filmVideo.controls = true; });
+{
+  const root = document.documentElement;
+  root.classList.add('js');
+  const agent = navigator.userAgent;
+  const phone = /iPhone|iPod|Android.+Mobile|Mobile.+Android|Windows Phone/i.test(agent);
+  if (phone) root.classList.add('is-phone');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Mac or Windows steps; Windows visitors see theirs first.
+  const buttons = { mac: document.getElementById('os-mac'), win: document.getElementById('os-win') };
+  const show = (os) => {
+    for (const [key, button] of Object.entries(buttons)) button.setAttribute('aria-pressed', String(key === os));
+    for (const el of document.querySelectorAll('[data-os]')) el.hidden = el.dataset.os !== os;
+  };
+  buttons.mac.addEventListener('click', () => show('mac'));
+  buttons.win.addEventListener('click', () => show('win'));
+  if (/Windows/i.test(agent)) show('win');
+
+  // The home-screen step for this phone only.
+  const tip = document.querySelector('.home-tip');
+  if (/iPhone|iPad|iPod/i.test(agent)) tip.innerHTML = '<b>iPhone:</b> in Safari auf <b>Teilen</b> tippen (das Quadrat mit Pfeil, unten in der Leiste oder im Menü •••), dann „Zum Home-Bildschirm“.';
+  else if (/Android/i.test(agent)) tip.innerHTML = '<b>Android:</b> „Installieren“ tippen oder Menü ⋮ → „Zum Startbildschirm hinzufügen“.';
+
+  // On a phone: share the link (WhatsApp, mail, AirDrop) to open it later on the computer; else copy it.
+  const copyState = document.getElementById('copy-state');
+  document.getElementById('copy-link').addEventListener('click', async () => {
+    const url = location.href.split('#')[0];
+    if (navigator.share) {
+      try { await navigator.share({ title: 'VANTA', text: 'VANTA für meinen Computer', url }); copyState.textContent = ''; return; }
+      catch (error) { if (error && error.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); copyState.textContent = 'Kopiert. Schick dir den Link und öffne ihn am Computer.'; }
+    catch { copyState.textContent = `Die Adresse ist: ${url}`; }
+  });
+
+  // Share the website itself (WhatsApp, Signal, mail); without a share menu the link is copied.
+  const shareState = document.getElementById('share-state');
+  const siteUrl = () => location.href.split('#')[0].replace(/index\.html$/, '');
+  const copySite = async () => {
+    try { await navigator.clipboard.writeText(siteUrl()); shareState.textContent = 'Kopiert! Jetzt in WhatsApp oder eine Nachricht einfügen.'; }
+    catch { shareState.textContent = `Der Link ist: ${siteUrl()}`; }
+  };
+  document.getElementById('share-site').addEventListener('click', async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: 'VANTA', text: 'VANTA: kostenloser Schulhelfer mit KI, läuft auf Handy und Computer.', url: siteUrl() }); shareState.textContent = ''; return; }
+      catch (error) { if (error && error.name === 'AbortError') return; }
+    }
+    copySite();
+  });
+  document.getElementById('copy-site').addEventListener('click', copySite);
+
+  // Glass nav after the first screen.
+  const nav = document.getElementById('nav');
+  const solid = () => nav.classList.toggle('solid', scrollY > 30);
+  addEventListener('scroll', solid, { passive: true });
+  solid();
+
+  // Soft light under the pointer.
+  for (const el of document.querySelectorAll('.glow')) {
+    el.addEventListener('pointermove', (event) => {
+      const box = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${event.clientX - box.left}px`);
+      el.style.setProperty('--my', `${event.clientY - box.top}px`);
+    });
+  }
+
+  // Sections appear while scrolling.
+  const reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !calm) {
+    const seen = new IntersectionObserver((entries) => {
+      for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('in'); seen.unobserve(entry.target); }
+    }, { rootMargin: '0px 0px -8% 0px' });
+    for (const el of reveals) seen.observe(el);
+  } else {
+    for (const el of reveals) el.classList.add('in');
+  }
+
+  // The live chat: VANTA AI writes its answer word by word when the laptop comes into view, then again every 14 s.
+  // Every word keeps its place (only its opacity changes), so the page never jumps.
+  const bubbles = [...document.querySelectorAll('#demo-chat [data-type]')].map((el) => {
+    el.innerHTML = el.textContent.split(' ').map((word) => `<span class="w">${word}</span>`).join(' ');
+    return { bubble: el.closest('.msg'), words: [...el.querySelectorAll('.w')] };
+  });
+  if (!calm && 'IntersectionObserver' in window) {
+    let running = false;
+    const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+    const play = async () => {
+      if (running) return;
+      running = true;
+      for (const { bubble, words } of bubbles) { bubble.classList.add('hide'); for (const w of words) w.classList.add('off'); }
+      for (const [index, { bubble, words }] of bubbles.entries()) {
+        bubble.classList.remove('hide');
+        bubble.classList.add('wait');
+        await sleep(index === 0 ? 1000 : 650);
+        bubble.classList.remove('wait');
+        for (const w of words) { w.classList.remove('off'); await sleep(60); }
+        await sleep(450);
+      }
+      running = false;
+    };
+    const chat = document.getElementById('demo-chat');
+    new IntersectionObserver((entries) => { if (entries.some((entry) => entry.isIntersecting)) play(); }, { threshold: 0.4 }).observe(chat);
+    setInterval(() => { const box = chat.getBoundingClientRect(); if (!document.hidden && box.top < innerHeight && box.bottom > 0) play(); }, 14000);
+  }
+}
+</script>
+</body>
+</html>
