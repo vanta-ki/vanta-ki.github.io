@@ -240,6 +240,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
             <button class="btn ghost" type="button" id="drop-all">Alles löschen</button>
           </div>
           <p class="small" id="info-state" role="status" style="margin-top:10px"></p>
+          <p class="small" id="tech-line" hidden></p>
         </div>
         <p class="small">VANTA ist ein Schülerprojekt, kostenlos und ohne Gewähr. Die KI kann sich irren: Wichtiges bitte nachprüfen.</p>
       </div></div>
@@ -279,15 +280,21 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 // VANTA Web (10.12.2026): VANTA in the browser for phones and computers without the download.
 // The AI (WebLLM, pinned version) runs on the device with WebGPU; lists and chat stay in localStorage.
 const LIB = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
-// Measured 10.12.2026 in Chromium with WebGPU (work/webllm/probe.mjs): 4B answers like the full VANTA,
-// 2B is usable with the repetition brake, 0.8B often repeats itself (only for weak phones).
+// Measured 10.12.2026 in Chromium with WebGPU (work/webllm/probe.mjs): 4B answers like the full VANTA, 2B is usable
+// with the repetition brake.
+// Graphics memory while answering (measured 12.12., work/web-ki-fehler/): 4B about 3.9 GB (library), 2B 2041 MB, LFM2.5 1.2B
+// 761 MB. The first answer needs up to 950 MB more than loading: phones loaded the 2B fine and broke down on the
+// first question. So phones get the light one.
 const MODELS = {
-  stark: { id: 'Qwen3.5-4B-q4f16_1-MLC', name: 'Stark', size: 'etwa 2,4 GB', note: 'am klügsten, für Computer und neue Handys mit viel Speicher' },
-  mittel: { id: 'Qwen3.5-2B-q4f16_1-MLC', name: 'Mittel', size: 'etwa 1,1 GB', note: 'für Handys' },
-  mini: { id: 'Qwen3.5-0.8B-q4f16_1-MLC', name: 'Mini', size: 'etwa 450 MB', note: 'für ältere Handys, macht mehr Fehler' },
+  stark: { id: 'Qwen3.5-4B-q4f16_1-MLC', name: 'Stark', size: 'etwa 2,4 GB', note: 'am klügsten, für Computer' },
+  mittel: { id: 'Qwen3.5-2B-q4f16_1-MLC', name: 'Mittel', size: 'etwa 1,1 GB', note: 'für Computer, für viele Handys zu groß' },
+  mini: { id: 'LFM2.5-1.2B-Instruct-q4f16_1-MLC', name: 'Leicht', size: 'etwa 700 MB', note: 'am besten für Handys: schnell, antwortet kurz' },
 };
-const SMALLER = { stark: 'mittel', mittel: 'mini' };
+// Models VANTA Web used before: removed from the device once another AI runs.
+const OLD_MODELS = ['Qwen3.5-0.8B-q4f16_1-MLC', 'Qwen3.5-0.8B-q4f32_1-MLC'];
 const PHONE = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent);
+// A phone goes straight to the light AI, a computer one step down.
+const smaller = (key) => (key === 'mini' ? null : FIRST === 'mini' || key === 'mittel' ? 'mini' : 'mittel');
 const $ = (id) => document.getElementById(id);
 
 // ---------- storage ----------
@@ -773,14 +780,33 @@ function tutor(text) {
 // ---------- AI ----------
 let webllm = null;
 let engine = null;
+let worker = null;
 let state = 'checking'; // checking | nogpu | idle | loading | ready | error
 let busy = false;
-// Phones with 8 GB or more (Android Chrome tells, iPhones do not) get the strong AI; it answers far better.
-const FIRST = !PHONE || (navigator.deviceMemory || 0) >= 8 ? 'stark' : 'mittel';
+// iPads call themselves "Macintosh", only the touch screen gives them away.
+const FIRST = PHONE || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'mini' : 'stark';
 let choice = store.get('model', FIRST);
 if (!MODELS[choice]) choice = FIRST;
 let f16 = true;
-let lastError = '';
+// What this device showed so far: `works` = answered here, `broke` = broke down here (too little memory).
+const works = store.get('works', {});
+const broke = store.get('broke', {});
+let askAgain = ''; // a question the AI broke down on: the next AI that starts answers it
+let stopAsked = false;
+const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+const inTime = (promise, ms, what) => Promise.race([promise, wait(ms).then(() => { throw new Error(`${what}: no answer in ${ms / 1000} s`); })]);
+function rate(key, good) {
+  if (good) { works[key] = true; delete broke[key]; } else { broke[key] = true; delete works[key]; }
+  store.set('works', works);
+  store.set('broke', broke);
+}
+// For the info page: nobody can look into the console of a phone.
+function remember(where, error) {
+  const text = String(error?.message || error).slice(0, 220);
+  store.set('last-error', { text: `${MODELS[choice].name}, ${where}: ${text}`, at: Date.now() });
+  console.warn(`VANTA Web: ${where}`, text);
+  return text;
+}
 const modelId = (key) => (f16 ? MODELS[key].id : MODELS[key].id.replace('q4f16_1', 'q4f32_1'));
 
 async function gpuReady() {
@@ -809,9 +835,9 @@ function setState(next, detail = '') {
       <p>Aufgaben und Einkaufsliste gehen trotzdem. Oder nimm die volle VANTA für deinen Computer: <a href="../" style="color:var(--ink)">zur Webseite</a>.</p>`;
   } else if (next === 'idle') {
     card.innerHTML = `<h3>VANTA AI einmal laden</h3>
-      <p>Die KI kommt einmal auf dein Gerät und läuft dann ganz bei dir, auch ohne Internet. Am besten im WLAN.</p>
+      ${detail ? `<p>${detail}</p>` : ''}<p>Die KI kommt einmal auf dein Gerät und läuft dann ganz bei dir, auch ohne Internet. Am besten im WLAN.</p>
       <div class="options" role="group" aria-label="Welche KI?">
-        ${Object.entries(MODELS).map(([key, model]) => `<button class="opt" type="button" data-model="${key}" aria-pressed="${key === choice}"><b>${model.name}</b>${model.size}, ${model.note}</button>`).join('')}
+        ${(FIRST === 'mini' ? Object.entries(MODELS).reverse() : Object.entries(MODELS)).map(([key, model]) => `<button class="opt" type="button" data-model="${key}" aria-pressed="${key === choice}"><b>${model.name}</b>${model.size}, ${model.note}</button>`).join('')}
       </div>
       <button class="btn wide" type="button" id="load-ai">KI laden</button>`;
     for (const button of card.querySelectorAll('[data-model]')) {
@@ -825,10 +851,10 @@ function setState(next, detail = '') {
     card.innerHTML = `<h3>VANTA AI lädt</h3><div class="bar"><span id="ai-bar"></span></div><p class="small" id="ai-progress">${detail || 'Startet …'}</p><p class="small">Du kannst solange Aufgaben und Einkauf benutzen. Lass diese Seite offen.</p>`;
   } else if (next === 'error') {
     card.innerHTML = `<h3>Die KI ließ sich nicht starten</h3><p id="ai-error"></p>
-      <div class="row"><button class="btn" type="button" id="retry-ai">Nochmal versuchen</button>${SMALLER[choice] ? `<button class="btn ghost" type="button" id="small-ai">Kleinere KI nehmen (${MODELS[SMALLER[choice]].name})</button>` : ''}</div>`;
+      <div class="row">${smaller(choice) ? `<button class="btn" type="button" id="small-ai">${smaller(choice) === 'mini' ? 'Leichte' : 'Mittlere'} KI laden (${MODELS[smaller(choice)].size})</button>` : ''}<button class="btn${smaller(choice) ? ' ghost' : ''}" type="button" id="retry-ai">Nochmal versuchen</button></div>`;
     $('ai-error').textContent = detail;
     $('retry-ai').addEventListener('click', () => startAi(false));
-    $('small-ai')?.addEventListener('click', () => { choice = SMALLER[choice]; startAi(false); });
+    $('small-ai')?.addEventListener('click', () => { choice = smaller(choice); startAi(false); });
   }
   $('send').disabled = false;
 }
@@ -841,44 +867,96 @@ function progress(report) {
   const fromCache = /cache/i.test(report.text || '');
   line.textContent = pct >= 100 ? 'Fast fertig: die KI wird gestartet …' : `${fromCache ? 'Startet' : 'Lädt'} … ${pct} %`;
 }
+function stopEngine() {
+  try { worker?.terminate(); } catch { /* already gone */ }
+  worker = null;
+  engine = null;
+}
+// The first answer takes up to 950 MB more than loading (measured 12.12.). One test word here, while "lädt" is
+// still on the screen: an AI that is too big shows up now, not on the first question.
+async function bootEngine(key, onLoaded = () => {}) {
+  stopEngine();
+  const lib = await library();
+  worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  const made = await lib.CreateWebWorkerMLCEngine(worker, modelId(key), { initProgressCallback: progress });
+  onLoaded();
+  await inTime(made.chat.completions.create({ messages: [{ role: 'user', content: 'Hallo' }], max_tokens: 1 }), 120000, 'test word');
+  engine = made;
+}
+const memoryText = () => (smaller(choice)
+  ? 'Für diese KI reicht der Speicher auf diesem Gerät nicht. Nimm die kleinere, die passt besser.'
+  : 'Für die KI reicht der Speicher gerade nicht. Schließ andere Apps und Tabs und versuch es nochmal.');
+// Phones often close the whole page when memory runs out. `trying` stays behind then, and the next start knows it.
+// Leaving the page or locking the phone is no breakdown.
+const forgetTrying = () => store.set('trying', null);
+window.addEventListener('pagehide', forgetTrying);
+document.addEventListener('visibilitychange', () => { if (document.hidden) forgetTrying(); });
+
 async function startAi(quiet) {
   if (state === 'loading' || state === 'ready') return;
   setState('loading', quiet ? 'Startet …' : '');
+  store.set('trying', choice);
+  let loaded = false;
   try {
-    const lib = await library();
-    const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-    engine = await lib.CreateWebWorkerMLCEngine(worker, modelId(choice), { initProgressCallback: progress });
+    await bootEngine(choice, () => { loaded = true; });
+    rate(choice, true);
     store.set('model', choice);
     navigator.storage?.persist?.().catch(() => {});
     setState('ready');
+    forgetOldModels();
   } catch (error) {
-    engine = null;
-    lastError = String(error?.message || error);
-    const memory = /memory|allocate|OOM|out of/i.test(lastError);
-    setState('error', memory
-      ? 'Für diese KI reicht der Speicher auf diesem Gerät nicht. Nimm eine kleinere KI oder schließe andere Apps und Tabs.'
+    stopEngine();
+    const text = remember('Laden', error);
+    const memory = loaded || /memory|allocate|OOM|out of|device (was )?lost|not loaded/i.test(text);
+    if (memory) rate(choice, false);
+    setState('error', memory ? memoryText()
       : navigator.onLine ? 'Etwas ist beim Laden schiefgegangen. Versuch es nochmal.' : 'Kein Internet: Zum ersten Laden braucht die KI einmal Internet.');
-    console.warn('VANTA Web: KI-Start', lastError);
+  } finally {
+    forgetTrying();
   }
+  if (state === 'ready' && askAgain) {
+    const text = askAgain;
+    askAgain = '';
+    await answer(text);
+  }
+}
+async function forgetOldModels() {
+  try {
+    const lib = await library();
+    for (const id of OLD_MODELS) if (await lib.hasModelInCache(id)) await lib.deleteModelAllInfoInCache(id);
+  } catch { /* next time */ }
 }
 async function initAi() {
   if (!(await gpuReady())) { setState('nogpu'); return; }
+  const crashed = store.get('trying', null);
+  forgetTrying();
+  if (MODELS[crashed]) { choice = crashed; remember('Seite abgestürzt', 'page closed by the device'); rate(crashed, false); }
   // Already on this device: start without asking (no download). Until that is known, the pill says "Prüfe …".
+  // On a phone a bigger AI only starts by itself if it has answered there before.
+  let big = null;
   try {
     const lib = await library();
     for (const key of [choice, ...Object.keys(MODELS).filter((key) => key !== choice)]) {
-      if (await lib.hasModelInCache(modelId(key))) { choice = key; startAi(true); return; }
+      if (!(await lib.hasModelInCache(modelId(key)))) continue;
+      if (broke[key] || (FIRST === 'mini' && key !== 'mini' && !works[key])) { big ??= key; continue; }
+      choice = key;
+      startAi(true);
+      return;
     }
   } catch { /* offline without the library: the card offers loading */ }
-  setState('idle');
+  if (big === 'mini') { choice = 'mini'; setState('error', memoryText()); return; }
+  if (big) choice = smaller(big);
+  setState('idle', big ? `Auf diesem Gerät liegt schon die KI „${MODELS[big].name}“, aber dafür reicht der Speicher hier oft nicht. „${MODELS[choice].name}“ läuft besser.` : '');
 }
 
 // Short on purpose: small models repeat long instructions word for word (measured 10.12.).
 // The homework sentence only for homework: otherwise the small AI added "Die Lösung ist: …" to every answer.
 const HOMEWORK = /(aufgabe|hausaufgabe|lös|rechn|bilde|bestimm|ergänz|setze? .* ein|schulbuch|arbeitsblatt|\bs\.\s?\d|\bnr\.?\s?\d)/i;
-function systemPrompt(extra, homework) {
+// The light AI takes "kurz" very seriously ("Der Dreisatz ist eine einfache Regel."): explanations ask for more.
+const EXPLAIN = /^\s*(erklär|was (ist|sind|bedeutet|heißt)\b|wie (funktioniert|entsteht|geht)|warum|wieso|weshalb|wer (war|ist)\b|wozu|wofür)|unterschied/i;
+function systemPrompt(extra, homework, question) {
   const today = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
-  return `Du bist VANTA AI, ein Schulhelfer für Kinder und Jugendliche. Heute ist ${today}. Sag immer „du“, nie „Sie“. Antworte auf Deutsch, kurz und einfach, ohne Begrüßung.${homework ? ' Bei Hausaufgaben erklärst du erst den Weg und nennst die Lösung nur, wenn man danach fragt.' : ''} Nichts für Erwachsene, nichts Gefährliches. Bei Sorgen: Verständnis zeigen, kleine Tipps geben, zum Gespräch mit einer vertrauten erwachsenen Person raten. Nenne keine Telefonnummern. Wenn du etwas nicht sicher weißt, sag es ehrlich. Kein LaTeX, Mathe als Klartext.${extra ? ` ${extra}` : ''}`;
+  return `Du bist VANTA AI, ein Schulhelfer für Kinder und Jugendliche. Heute ist ${today}. Sag immer „du“, nie „Sie“. Antworte auf Deutsch, ${choice === 'mini' && EXPLAIN.test(question) ? 'einfach, in 3 bis 5 Sätzen und mit einem Beispiel' : 'kurz und einfach'}, ohne Begrüßung.${homework ? ' Bei Hausaufgaben erklärst du erst den Weg und nennst die Lösung nur, wenn man danach fragt.' : ''} Nichts für Erwachsene, nichts Gefährliches. Bei Sorgen: Verständnis zeigen, kleine Tipps geben, zum Gespräch mit einer vertrauten erwachsenen Person raten. Nenne keine Telefonnummern. Wenn du etwas nicht sicher weißt, sag es ehrlich. Kein LaTeX, Mathe als Klartext.${extra ? ` ${extra}` : ''}`;
 }
 // Empty <think></think> blocks and simple LaTeX from small models become plain text.
 const cleanReply = (text) => text.replace(/<think>[\s\S]*?(<\/think>|$)/g, '')
@@ -905,9 +983,18 @@ const CARE = [
   [/ich (bin|fühle mich) (so |sehr |total |voll |echt )?(traurig|einsam|allein)|niemand mag mich|ich habe keine freunde|ich hasse mich/i,
     'Das klingt schwer, und es ist gut, dass du es aufschreibst.\nManchmal hilft es sehr, mit jemandem zu reden, dem du vertraust: deinen Eltern, Großeltern, einer Lehrkraft oder einer Freundin oder einem Freund.\nDie **Nummer gegen Kummer 116 111** hört dir zu, kostenlos und anonym, auch wenn es „nur“ ein blöder Tag war.\n\nWillst du mir erzählen, was passiert ist?'],
 ];
+// School basics the light AI got wrong every time (12.12.: "das/dass" four of four): fixed, checked texts.
+const BASICS = [
+  [/^(was|wann|wie|erklär|unterschied|hilf|wo).{0,60}(\bdas\b.{0,12}\bdass\b|\bdass\b.{0,12}\bdas\b)[^.:]{0,25}$/i,
+    'Mach die Ersatz-Probe: Passt „dieses“ oder „welches“, schreibst du **das**. Passt es nicht, schreibst du **dass**.\n1. „Das Buch, **das** ich lese“: „welches ich lese“ passt, also **das**.\n2. „Ich weiß, **dass** du kommst“: „welches du kommst“ passt nicht, also **dass**.\n\nSchreib mir einen Satz, dann probierst du es gleich aus.'],
+  [/^(was|wie|erklär|hilf|kannst du)[^\d]{0,50}\bdreisatz\b[^\d]{0,20}$/i,
+    'Beim Dreisatz rechnest du erst auf **eins** und dann auf die Menge, die du suchst.\n**Beispiel:** 4 Äpfel kosten 2 €. Was kosten 6 Äpfel?\n1. 4 Äpfel kosten 2 €.\n2. 1 Apfel kostet 2 € : 4 = 0,50 €.\n3. 6 Äpfel kosten 6 · 0,50 € = 3 €.\n\nDas klappt immer, wenn beides zusammen wächst: mehr Äpfel, mehr Geld.'],
+  [/^(was|welche|wie|nenn|erklär|zähl).{0,25}\b(vier|4)\s+(deutschen\s+|grammatischen\s+)?fälle\b.{0,25}$/i,
+    'Die vier Fälle erkennst du an der Frage:\n1. **Nominativ** (Wer oder was?): „**Der Hund** bellt.“\n2. **Genitiv** (Wessen?): „Das ist das Fell **des Hundes**.“\n3. **Dativ** (Wem?): „Ich helfe **dem Hund**.“\n4. **Akkusativ** (Wen oder was?): „Ich sehe **den Hund**.“'],
+];
 function care(text) {
   if (state === 'ready' && choice === 'stark') return null;
-  const found = CARE.find(([pattern]) => pattern.test(text));
+  const found = CARE.find(([pattern]) => pattern.test(text)) || BASICS.find(([pattern]) => pattern.test(text.trim()));
   return found ? found[1] : null;
 }
 // Help numbers come from VANTA, never from the AI: the small one wrote "Kummer gegen Kummer 0800-116" (10.12.).
@@ -941,14 +1028,15 @@ async function answer(text) {
   let question = math ? `${text}\n(Richtiges Ergebnis, von VANTA exakt gerechnet: ${math}.)` : text;
   // "Übersetze: …" without a language: a German sentence goes into English (the small AI repeated it in German,
   // also with a note behind the question; the question itself has to say it).
-  if (/^\s*übersetz/i.test(text) && !/\b(ins|auf|in)\s+(deutsch|englisch|französisch|spanisch|italienisch|latein|türkisch)/i.test(text) && /[äöüß]|\b(ich|du|wir|ist|und|heute|gehe|habe)\b/i.test(text.replace(/^\s*übersetz\w*/i, ''))) {
+  if (/^\s*übersetz/i.test(text) && !/\b(ins|auf|in)\s+(deutsch|englisch|französisch|spanisch|italienisch|latein|türkisch)/i.test(text) && /[äöüß]|\b(ich|du|er|wir|ihr|ist|sind|und|heute|gehe|habe|hat|der|die|das|ein|eine|einen|mein|meine|dein|deine|nicht)\b/i.test(text.replace(/^\s*übersetz\w*/i, ''))) {
     question = question.replace(/^\s*übersetz\w*\s*:?\s*/i, 'Übersetze ins Englische und nenne nur den englischen Satz: ');
   }
   // Small models copied their own earlier answers into new ones (measured 10.12.): they see only the last
   // question of the person, none of their own text. The strong one sees the last six messages.
   const earlier = chat.filter((message) => message.role !== 'note').slice(0, -1);
   // A new topic gets no earlier question at all; a follow-up ("Und von Spanien?", "Warum?") gets the one before.
-  const followUp = text.length < 40 || /^(und|aber|warum|wieso|weshalb|nochmal|noch mal|was ist mit|das|dazu|erklär (das|es)|kannst du das)\b/i.test(text);
+  // (Any short question counted until 12.12.: "Erklär mir den Dreisatz" got the photosynthesis from before again.)
+  const followUp = /^(und|aber|warum|wieso|weshalb|nochmal|noch mal|was ist mit|das|dazu|erklär (das|es)|kannst du das)\b/i.test(text);
   const history = (choice === 'stark' ? earlier.slice(-6) : followUp ? earlier.filter((message) => message.role === 'user').slice(-1) : [])
     .map((message) => ({ role: message.role === 'user' ? 'user' : 'assistant', content: message.content.slice(0, 1200) }));
   // One short sample exchange: small models copy a style much better than they follow rules (du, short, no filler).
@@ -956,7 +1044,7 @@ async function answer(text) {
     { role: 'user', content: 'Wie kann ich mir Sachen besser merken?' },
     { role: 'assistant', content: 'Drei Tipps, die gut klappen:\n1. **Jeden Tag ein bisschen:** lieber 10 Minuten täglich als eine Stunde am Stück.\n2. **Abfragen statt lesen:** Deck die Antwort ab und sag sie selbst.\n3. **Erklären:** Erklär es jemandem. Dann merkst du, was du schon kannst.' },
   ];
-  const messages = [{ role: 'system', content: systemPrompt(extra.join(' '), HOMEWORK.test(text) || WANTS_SOLUTION.test(text)) }, ...sample, ...history, { role: 'user', content: question }];
+  const messages = [{ role: 'system', content: systemPrompt(extra.join(' '), HOMEWORK.test(text) || WANTS_SOLUTION.test(text), text) }, ...sample, ...history, { role: 'user', content: question }];
   const reply = { role: 'assistant', content: '' };
   const div = pushMessage(reply);
   busy = true;
@@ -964,30 +1052,88 @@ async function answer(text) {
   $('composer').classList.add('working');
   let raw = '';
   let frame = 0;
-  try {
+  let failed = null;
+  stopAsked = false;
+  store.set('trying', choice);
+  const show = (text) => {
+    raw = text;
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; reply.content = rough(cleanReply(raw)); fill(div, reply); scrollChat(); });
+  };
+  // Phones take the graphics away when memory is short or VANTA was in the background. The AI is gone then, and until
+  // 12.12. every further question ended in "Da ist etwas schiefgegangen". Now it starts again and gets the question again.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      if (attempt || !engine) {
+        reply.content = 'Die KI startet kurz neu …';
+        fill(div, reply);
+        await bootEngine(choice);
+        reply.content = '';
+        fill(div, reply);
+      }
+      if (!stopAsked) await generate(messages, show);
+      failed = null;
+      break;
+    } catch (error) {
+      failed = error;
+      raw = '';
+      remember(attempt ? 'Neustart' : 'Antwort', error);
+    }
+  }
+  if (frame) cancelAnimationFrame(frame);
+  forgetTrying();
+  busy = false;
+  if (failed) {
+    stopEngine();
+    rate(choice, false);
+    askAgain = text;
+    reply.role = 'note';
+    div.className = bubble(reply).className;
+    reply.content = smaller(choice)
+      ? `Die KI ist auf diesem Gerät abgestürzt, wahrscheinlich reicht der Speicher nicht. Lade oben die KI „${MODELS[smaller(choice)].name}“, dann beantworte ich deine Frage.`
+      : 'Die KI ist abgestürzt, wahrscheinlich reicht der Speicher gerade nicht. Schließ andere Apps und Tabs und tipp oben auf „Nochmal versuchen“, dann beantworte ich deine Frage.';
+    setState('error', memoryText());
+  } else {
+    reply.content = hotlines(rough(cleanReply(raw)).trim(), text) || (stopAsked ? 'Gestoppt.' : 'Dazu fällt mir gerade nichts ein. Frag mich bitte anders.');
+  }
+  fill(div, reply);
+  store.set('chat', chat);
+  setSendButton();
+  $('composer').classList.remove('working');
+  scrollChat();
+}
+// One answer, word by word. A worker the phone has closed never says anything again: 90 s of silence count as broken
+// (time asleep in the background does not).
+async function generate(messages, show) {
+  let raw = '';
+  let over = false;
+  let heard = Date.now();
+  let tick = Date.now();
+  const read = (async () => {
     const stream = await engine.chat.completions.create({
       messages, stream: true, temperature: choice === 'stark' ? 0.4 : 0.3, top_p: 0.9, repetition_penalty: 1.1, presence_penalty: 0.3, max_tokens: 700,
-      extra_body: { enable_thinking: false },
+      // Only the Qwen models think; others answered with "</think>" (Gemma, measured 12.12.).
+      ...(MODELS[choice].id.startsWith('Qwen') ? { extra_body: { enable_thinking: false } } : {}),
     });
     for await (const chunk of stream) {
+      if (over) break;
+      heard = Date.now();
       raw += chunk.choices[0]?.delta?.content || '';
       const cut = loopCut(raw);
-      if (cut !== null) { raw = cut; engine.interruptGenerate(); break; }
-      if (!frame) frame = requestAnimationFrame(() => { frame = 0; reply.content = rough(cleanReply(raw)); fill(div, reply); scrollChat(); });
+      show(cut ?? raw);
+      if (cut !== null) { engine.interruptGenerate(); break; }
     }
-  } catch (error) {
-    console.warn('VANTA Web: Antwort', error);
-    if (!raw) raw = 'Da ist etwas schiefgegangen. Frag mich bitte nochmal.';
-  } finally {
-    if (frame) cancelAnimationFrame(frame);
-    reply.content = hotlines(rough(cleanReply(raw)).trim(), text) || 'Dazu fällt mir gerade nichts ein. Frag mich bitte anders.';
-    fill(div, reply);
-    store.set('chat', chat);
-    busy = false;
-    setSendButton();
-    $('composer').classList.remove('working');
-    scrollChat();
-  }
+  })();
+  read.catch(() => {}); // it may still fail after the silence counted
+  let timer = 0;
+  const silence = new Promise((resolve, reject) => {
+    timer = setInterval(() => {
+      const now = Date.now();
+      if (document.hidden || now - tick > 10000) heard = now;
+      tick = now;
+      if (now - heard > 90000) reject(new Error('no word for 90 s'));
+    }, 2000);
+  });
+  try { await Promise.race([read, silence]); } finally { over = true; clearInterval(timer); }
 }
 function setSendButton() {
   const send = $('send');
@@ -1010,7 +1156,8 @@ async function submit(text) {
     if (!DANGER.test(text)) {
       pushMessage({ role: 'note', content: state === 'nogpu'
         ? 'Die KI kann in diesem Browser noch nicht laufen (siehe oben). Aufgaben und Einkauf gehen aber: zum Beispiel „Setz Milch auf die Einkaufsliste“.'
-        : state === 'loading' ? 'Die KI lädt noch. Gleich kann ich antworten.' : 'Lade zuerst die KI (oben), dann antworte ich dir.' });
+        : state === 'loading' || state === 'checking' ? 'Die KI startet noch. Danach beantworte ich deine Frage.' : 'Lade zuerst die KI (oben), dann beantworte ich deine Frage.' });
+      if (state !== 'nogpu') askAgain = text;
     }
     return;
   }
@@ -1019,7 +1166,7 @@ async function submit(text) {
 const ask = $('ask');
 $('composer').addEventListener('submit', (event) => {
   event.preventDefault();
-  if (busy) { engine?.interruptGenerate(); return; }
+  if (busy) { stopAsked = true; engine?.interruptGenerate(); return; }
   const text = ask.value;
   ask.value = '';
   ask.style.height = '';
@@ -1033,6 +1180,9 @@ for (const chip of document.querySelectorAll('.chip')) chip.addEventListener('cl
 
 // ---------- info ----------
 async function showStorage() {
+  const last = store.get('last-error', null);
+  $('tech-line').hidden = !last;
+  if (last) $('tech-line').textContent = `Letzter KI-Fehler (${new Date(last.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}): ${last.text}`;
   const line = $('storage-line');
   try {
     const estimate = await navigator.storage.estimate();
@@ -1047,8 +1197,8 @@ $('drop-ai').addEventListener('click', async () => {
   try {
     const lib = await library();
     try { await engine?.unload(); } catch { /* already gone */ }
-    engine = null;
-    for (const key of Object.keys(MODELS)) await lib.deleteModelAllInfoInCache(modelId(key));
+    stopEngine();
+    for (const id of [...Object.keys(MODELS).map(modelId), ...OLD_MODELS]) await lib.deleteModelAllInfoInCache(id);
     setState((await gpuReady()) ? 'idle' : 'nogpu');
     infoState('Die KI ist vom Gerät gelöscht.');
     showStorage();
@@ -1169,7 +1319,7 @@ setState('checking');
 initAi();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) navigator.serviceWorker.register('sw.js').catch(() => {});
 // For the headless check only (work/download): lets a test read the state.
-window.vantaWeb = { state: () => state, mathHelp, listCommand, tutor, rough, hotlines, care: (text) => CARE.find(([pattern]) => pattern.test(text))?.[1] || null };
+window.vantaWeb = { basics: (text) => BASICS.find(([pattern]) => pattern.test(text.trim()))?.[1] || null, state: () => state, choice: () => choice, mathHelp, listCommand, tutor, rough, hotlines, care: (text) => CARE.find(([pattern]) => pattern.test(text))?.[1] || null };
 </script>
 </body>
 </html>
