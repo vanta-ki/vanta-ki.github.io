@@ -181,6 +181,10 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
           </div>
         </div>
         <div class="msgs" id="msgs" aria-live="polite"></div>
+        <div class="card" id="speed-tip" hidden style="margin-top:12px">
+          <p id="speed-text" style="margin:0 0 10px"></p>
+          <div class="row"><button class="btn" type="button" id="speed-switch"></button><button class="btn ghost" type="button" id="speed-keep">So lassen</button></div>
+        </div>
       </div>
       <form class="composer" id="composer">
         <label class="small" for="ask" style="position:absolute;left:-9999px">Nachricht an VANTA AI</label>
@@ -240,6 +244,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
             <button class="btn ghost" type="button" id="drop-all">Alles löschen</button>
           </div>
           <p class="small" id="info-state" role="status" style="margin-top:10px"></p>
+          <p class="small" id="speed-line" hidden></p>
           <p class="small" id="tech-line" hidden></p>
         </div>
         <p class="small">VANTA ist ein Schülerprojekt, kostenlos und ohne Gewähr. Die KI kann sich irren: Wichtiges bitte nachprüfen.</p>
@@ -290,6 +295,13 @@ const MODELS = {
   mittel: { id: 'Qwen3.5-2B-q4f16_1-MLC', name: 'Mittel', size: 'etwa 1,1 GB', note: 'für Computer, für viele Handys zu groß' },
   mini: { id: 'LFM2.5-1.2B-Instruct-q4f16_1-MLC', name: 'Leicht', size: 'etwa 700 MB', note: 'am besten für Handys: schnell, antwortet kurz' },
 };
+// On a phone the bigger ones are slow (measured 12.12. on an A18 Pro, the chip of a new iPhone: Leicht about 2 s per
+// answer, Mittel 7 to 21 s).
+if (/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+  MODELS.mini.note = 'am besten für Handys: die schnellste';
+  MODELS.mittel.note = 'am Handy langsam, für viele Handys zu groß';
+  MODELS.stark.note = 'für Computer, am Handy sehr langsam';
+}
 // Models VANTA Web used before: removed from the device once another AI runs.
 const OLD_MODELS = ['Qwen3.5-0.8B-q4f16_1-MLC', 'Qwen3.5-0.8B-q4f32_1-MLC'];
 const PHONE = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent);
@@ -901,6 +913,8 @@ async function startAi(quiet) {
     await bootEngine(choice, () => { loaded = true; });
     rate(choice, true);
     store.set('model', choice);
+    brief = store.get('brief', '') === choice;
+    $('speed-tip').hidden = true;
     navigator.storage?.persist?.().catch(() => {});
     setState('ready');
     forgetOldModels();
@@ -909,7 +923,10 @@ async function startAi(quiet) {
     const text = remember('Laden', error);
     const memory = loaded || /memory|allocate|OOM|out of|device (was )?lost|not loaded/i.test(text);
     if (memory) rate(choice, false);
+    // A full device or a private tab (12.12.: the live check in a private window ended in "Quota exceeded").
+    const full = /quota|storage|disk/i.test(text);
     setState('error', memory ? memoryText()
+      : full ? 'Auf diesem Gerät ist nicht genug Platz für die KI frei. Mach Platz frei, zum Beispiel alte Videos löschen. In einem privaten Tab geht es nicht: Öffne VANTA in einem normalen Tab.'
       : navigator.onLine ? 'Etwas ist beim Laden schiefgegangen. Versuch es nochmal.' : 'Kein Internet: Zum ersten Laden braucht die KI einmal Internet.');
   } finally {
     forgetTrying();
@@ -956,7 +973,7 @@ const HOMEWORK = /(aufgabe|hausaufgabe|lös|rechn|bilde|bestimm|ergänz|setze? .
 const EXPLAIN = /^\s*(erklär|was (ist|sind|bedeutet|heißt)\b|wie (funktioniert|entsteht|geht)|warum|wieso|weshalb|wer (war|ist)\b|wozu|wofür)|unterschied/i;
 function systemPrompt(extra, homework, question) {
   const today = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
-  return `Du bist VANTA AI, ein Schulhelfer für Kinder und Jugendliche. Heute ist ${today}. Sag immer „du“, nie „Sie“. Antworte auf Deutsch, ${choice === 'mini' && EXPLAIN.test(question) ? 'einfach, in 3 bis 5 Sätzen und mit einem Beispiel' : 'kurz und einfach'}, ohne Begrüßung.${homework ? ' Bei Hausaufgaben erklärst du erst den Weg und nennst die Lösung nur, wenn man danach fragt.' : ''} Nichts für Erwachsene, nichts Gefährliches. Bei Sorgen: Verständnis zeigen, kleine Tipps geben, zum Gespräch mit einer vertrauten erwachsenen Person raten. Nenne keine Telefonnummern. Wenn du etwas nicht sicher weißt, sag es ehrlich. Kein LaTeX, Mathe als Klartext.${extra ? ` ${extra}` : ''}`;
+  return `Du bist VANTA AI, ein Schulhelfer für Kinder und Jugendliche. Heute ist ${today}. Sag immer „du“, nie „Sie“. Antworte auf Deutsch, ${brief ? 'einfach und in höchstens 2 Sätzen' : choice === 'mini' && EXPLAIN.test(question) ? 'einfach, in 3 bis 5 Sätzen und mit einem Beispiel' : 'kurz und einfach'}, ohne Begrüßung.${homework ? ' Bei Hausaufgaben erklärst du erst den Weg und nennst die Lösung nur, wenn man danach fragt.' : ''} Nichts für Erwachsene, nichts Gefährliches. Bei Sorgen: Verständnis zeigen, kleine Tipps geben, zum Gespräch mit einer vertrauten erwachsenen Person raten. Nenne keine Telefonnummern. Wenn du etwas nicht sicher weißt, sag es ehrlich. Kein LaTeX, Mathe als Klartext.${extra ? ` ${extra}` : ''}`;
 }
 // Empty <think></think> blocks and simple LaTeX from small models become plain text.
 const cleanReply = (text) => text.replace(/<think>[\s\S]*?(<\/think>|$)/g, '')
@@ -1044,7 +1061,7 @@ async function answer(text) {
     { role: 'user', content: 'Wie kann ich mir Sachen besser merken?' },
     { role: 'assistant', content: 'Drei Tipps, die gut klappen:\n1. **Jeden Tag ein bisschen:** lieber 10 Minuten täglich als eine Stunde am Stück.\n2. **Abfragen statt lesen:** Deck die Antwort ab und sag sie selbst.\n3. **Erklären:** Erklär es jemandem. Dann merkst du, was du schon kannst.' },
   ];
-  const messages = [{ role: 'system', content: systemPrompt(extra.join(' '), HOMEWORK.test(text) || WANTS_SOLUTION.test(text), text) }, ...sample, ...history, { role: 'user', content: question }];
+  const messages = [{ role: 'system', content: systemPrompt(extra.join(' '), HOMEWORK.test(text) || WANTS_SOLUTION.test(text), text) }, ...(brief ? [] : sample), ...history, { role: 'user', content: question }];
   const reply = { role: 'assistant', content: '' };
   const div = pushMessage(reply);
   busy = true;
@@ -1053,6 +1070,8 @@ async function answer(text) {
   let raw = '';
   let frame = 0;
   let failed = null;
+  let speed = null;
+  let away = false;
   stopAsked = false;
   store.set('trying', choice);
   const show = (text) => {
@@ -1070,7 +1089,10 @@ async function answer(text) {
         reply.content = '';
         fill(div, reply);
       }
-      if (!stopAsked) await generate(messages, show);
+      away = document.hidden;
+      const leave = () => { if (document.hidden) away = true; };
+      document.addEventListener('visibilitychange', leave);
+      try { if (!stopAsked) speed = await generate(messages, show); } finally { document.removeEventListener('visibilitychange', leave); }
       failed = null;
       break;
     } catch (error) {
@@ -1093,6 +1115,7 @@ async function answer(text) {
       : 'Die KI ist abgestürzt, wahrscheinlich reicht der Speicher gerade nicht. Schließ andere Apps und Tabs und tipp oben auf „Nochmal versuchen“, dann beantworte ich deine Frage.';
     setState('error', memoryText());
   } else {
+    if (speed?.cutOff) raw = wholeSentences(raw);
     reply.content = hotlines(rough(cleanReply(raw)).trim(), text) || (stopAsked ? 'Gestoppt.' : 'Dazu fällt mir gerade nichts ein. Frag mich bitte anders.');
   }
   fill(div, reply);
@@ -1100,24 +1123,42 @@ async function answer(text) {
   setSendButton();
   $('composer').classList.remove('working');
   scrollChat();
+  if (!failed && speed && !stopAsked) judgeSpeed(speed, away);
+}
+// The length limit stops in the middle of a sentence: the unfinished rest goes, and VANTA says that it is shorter.
+// A dot behind a number ("2.") or in "z. B." is no end of a sentence.
+function wholeSentences(text) {
+  let end = 0;
+  for (const match of text.matchAll(/[a-zäöüß)"“*]{2}[.!?](?=\s|$|\*)\*{0,2}/gi)) end = match.index + match[0].length;
+  if (end < 40) return text;
+  return `${text.slice(0, end).trimEnd()}\n\nHier habe ich gekürzt, damit es nicht zu lange dauert. Frag mich nach dem Teil, der dir noch fehlt.`;
 }
 // One answer, word by word. A worker the phone has closed never says anything again: 90 s of silence count as broken
 // (time asleep in the background does not).
 async function generate(messages, show) {
+  const began = Date.now();
+  let first = 0;
+  let pieces = 0;
+  let cutOff = false;
   let raw = '';
   let over = false;
   let heard = Date.now();
   let tick = Date.now();
   const read = (async () => {
     const stream = await engine.chat.completions.create({
-      messages, stream: true, temperature: choice === 'stark' ? 0.4 : 0.3, top_p: 0.9, repetition_penalty: 1.1, presence_penalty: 0.3, max_tokens: 700,
+      messages, stream: true, temperature: choice === 'stark' ? 0.4 : 0.3, top_p: 0.9, repetition_penalty: 1.1, presence_penalty: 0.3,
+      // Phones write slowly: shorter answers there, and shorter still once this device proved slow.
+      max_tokens: brief ? 160 : FIRST === 'mini' ? 350 : 700,
       // Only the Qwen models think; others answered with "</think>" (Gemma, measured 12.12.).
       ...(MODELS[choice].id.startsWith('Qwen') ? { extra_body: { enable_thinking: false } } : {}),
     });
     for await (const chunk of stream) {
       if (over) break;
       heard = Date.now();
-      raw += chunk.choices[0]?.delta?.content || '';
+      const piece = chunk.choices[0]?.delta?.content || '';
+      if (piece) { first ||= heard; pieces++; }
+      if (chunk.choices[0]?.finish_reason === 'length') cutOff = true;
+      raw += piece;
       const cut = loopCut(raw);
       show(cut ?? raw);
       if (cut !== null) { engine.interruptGenerate(); break; }
@@ -1134,7 +1175,39 @@ async function generate(messages, show) {
     }, 2000);
   });
   try { await Promise.race([read, silence]); } finally { over = true; clearInterval(timer); }
+  const end = Date.now();
+  return { first: first ? (first - began) / 1000 : 0, total: (end - began) / 1000, perSecond: first && end - first > 1500 ? pieces / ((end - first) / 1000) : 0, pieces, cutOff };
 }
+// How fast this device really is, is only known after an answer. With a bigger AI, slow means more than 12 s for an
+// answer or more than 6 s to the first word: VANTA offers the faster AI then (once; "So lassen" is remembered). With
+// the light one, slow means more than 15 s, more than 6 s to the first word or fewer than 6 pieces of words a second:
+// from then on it answers in two sentences. Time in the background does not count.
+let brief = store.get('brief', '') === choice;
+const kept = store.get('kept', {});
+function judgeSpeed(speed, awayDuring) {
+  store.set('speed', { first: speed.first, total: speed.total, perSecond: speed.perSecond, key: choice, at: Date.now() });
+  if (awayDuring || !speed.pieces) return;
+  const next = smaller(choice);
+  if (next) {
+    if ((speed.total > 12 || speed.first > 6) && !kept[choice]) showSpeedTip(next);
+    return;
+  }
+  if (!brief && (speed.total > 15 || speed.first > 6 || (speed.perSecond > 0 && speed.perSecond < 6))) {
+    brief = true;
+    store.set('brief', choice);
+    pushMessage({ role: 'note', content: 'Dein Gerät rechnet langsam. Ich antworte ab jetzt kürzer, dann geht es schneller.' });
+  }
+}
+async function showSpeedTip(next) {
+  let here = false;
+  try { here = await (await library()).hasModelInCache(modelId(next)); } catch { /* then it says the size */ }
+  $('speed-text').textContent = `Das hat lange gedauert. Die KI „${MODELS[next].name}“ antwortet auf diesem Gerät viel schneller.`;
+  $('speed-switch').textContent = here ? `Zu „${MODELS[next].name}“ wechseln` : `„${MODELS[next].name}“ laden (${MODELS[next].size})`;
+  $('speed-switch').onclick = () => { $('speed-tip').hidden = true; stopEngine(); state = 'idle'; choice = next; brief = store.get('brief', '') === choice; startAi(false); };
+  $('speed-tip').hidden = false;
+  scrollChat();
+}
+$('speed-keep').addEventListener('click', () => { $('speed-tip').hidden = true; kept[choice] = true; store.set('kept', kept); });
 function setSendButton() {
   const send = $('send');
   send.innerHTML = busy ? '<svg class="i"><use href="#i-stop"/></svg>' : '<svg class="i"><use href="#i-send"/></svg>';
@@ -1180,6 +1253,10 @@ for (const chip of document.querySelectorAll('.chip')) chip.addEventListener('cl
 
 // ---------- info ----------
 async function showStorage() {
+  const speed = store.get('speed', null);
+  const sec = (value) => value.toLocaleString('de-DE', { maximumFractionDigits: 1 });
+  $('speed-line').hidden = !speed || !MODELS[speed.key];
+  if (speed && MODELS[speed.key]) $('speed-line').textContent = `Tempo der letzten Antwort (${MODELS[speed.key].name}): erstes Wort nach ${sec(speed.first)} s, fertig nach ${sec(speed.total)} s${speed.perSecond ? `, ${sec(speed.perSecond)} Wort-Teile pro Sekunde` : ''}.${brief ? ' Kurze Antworten sind an.' : ''}`;
   const last = store.get('last-error', null);
   $('tech-line').hidden = !last;
   if (last) $('tech-line').textContent = `Letzter KI-Fehler (${new Date(last.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}): ${last.text}`;
@@ -1319,7 +1396,7 @@ setState('checking');
 initAi();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) navigator.serviceWorker.register('sw.js').catch(() => {});
 // For the headless check only (work/download): lets a test read the state.
-window.vantaWeb = { basics: (text) => BASICS.find(([pattern]) => pattern.test(text.trim()))?.[1] || null, state: () => state, choice: () => choice, mathHelp, listCommand, tutor, rough, hotlines, care: (text) => CARE.find(([pattern]) => pattern.test(text))?.[1] || null };
+window.vantaWeb = { judgeSpeed, wholeSentences, brief: () => brief, basics: (text) => BASICS.find(([pattern]) => pattern.test(text.trim()))?.[1] || null, state: () => state, choice: () => choice, mathHelp, listCommand, tutor, rough, hotlines, care: (text) => CARE.find(([pattern]) => pattern.test(text))?.[1] || null };
 </script>
 </body>
 </html>
