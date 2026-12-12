@@ -1079,6 +1079,35 @@
           </form>
           <p class="profile-note">Wer die PIN ändert, wird auf allen anderen Geräten abgemeldet.</p>
         </section>
+        <section class="card profile-card" aria-labelledby="move-title" id="move-card">
+          <div class="card-head"><h2 class="card-title plain-title" id="move-title">Account mitnehmen</h2></div>
+          <p class="profile-note">Nimm alles auf ein anderes Gerät mit: Aufgaben, Termine, Einkauf, Gemerktes, Dateien und den Chat mit VANTA AI. VANTA packt deinen Account in eine verschlüsselte Datei. Auf dem anderen Gerät holst du sie in VANTA oder VANTA Web herein.</p>
+          <div class="session-actions">
+            <button class="ghost-btn" type="button" id="move-out-open" aria-expanded="false" aria-controls="form-move-out"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg><span>Account einpacken</span></button>
+            <button class="ghost-btn" type="button" id="move-in-open" aria-expanded="false" aria-controls="form-move-in"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span>Account hierher holen</span></button>
+          </div>
+          <form class="stack-form move-form" id="form-move-out" autocomplete="off" hidden>
+            <input class="visually-hidden" name="username" autocomplete="username" tabindex="-1" aria-hidden="true">
+            <label class="field"><span class="field-label">Deine PIN</span><input name="pin" type="password" inputmode="numeric" autocomplete="current-password" minlength="4" maxlength="8" pattern="[0-9]{4,8}" required></label>
+            <label class="field"><span class="field-label">Passwort für die Datei (mindestens 8 Zeichen)</span><input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="64" required></label>
+            <label class="field"><span class="field-label">Passwort wiederholen</span><input name="password2" type="password" autocomplete="new-password" minlength="8" maxlength="64" required></label>
+            <p class="profile-note">In VANTA Web ist das gleich dein Passwort zum Anmelden. Merk es dir gut: Ohne das Passwort geht die Datei nie wieder auf.</p>
+            <p class="form-error" id="move-out-error" role="alert" hidden></p>
+            <button class="btn-primary" type="submit"><span>Einpacken</span></button>
+          </form>
+          <div class="move-done" id="move-out-done" hidden>
+            <p class="profile-note" id="move-out-text" role="status"></p>
+            <button class="btn-primary" type="button" id="move-out-save"><span>Datei sichern</span></button>
+          </div>
+          <form class="stack-form move-form" id="form-move-in" autocomplete="off" hidden>
+            <p class="profile-note">Such die Datei aus, die auf „.vanta“ endet. Was hier schon steht, bleibt. Doppeltes kommt nur einmal.</p>
+            <label class="field"><span class="field-label">Umzugsdatei</span><input name="file" type="file" class="file-input" required></label>
+            <label class="field"><span class="field-label">Passwort der Datei</span><input name="password" type="password" autocomplete="off" maxlength="64" required></label>
+            <p class="form-error" id="move-in-error" role="alert" hidden></p>
+            <button class="btn-primary" type="submit"><span>Hereinholen</span></button>
+          </form>
+          <p class="profile-note" id="move-in-text" role="status" hidden></p>
+        </section>
         <section class="card profile-card" aria-labelledby="email-title" id="email-card">
           <div class="card-head"><h2 class="card-title plain-title" id="email-title">Deine E-Mail</h2></div>
           <p class="profile-note" id="email-status"></p>
@@ -1709,7 +1738,7 @@
 
       <form id="web-login" role="tabpanel" aria-labelledby="web-tab-login" hidden>
         <h1>Schön, dass du da bist.</h1>
-        <p id="web-login-none">Auf diesem Gerät gibt es noch keinen Account. Ein Account gilt immer nur auf dem Gerät, auf dem du ihn erstellt hast.</p>
+        <p id="web-login-none">Auf diesem Gerät gibt es noch keinen Account. Hast du schon einen auf einem anderen Gerät? Dann hol ihn unten hierher.</p>
         <label class="field"><span class="field-label">Dein Name</span><input name="name" maxlength="30" required autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false"></label>
         <label class="field"><span class="field-label">Passwort</span><input name="password" type="password" data-secret maxlength="64" required autocomplete="current-password"></label>
         <div class="web-line"><label class="web-check"><input type="checkbox" name="stay" checked><span>Angemeldet bleiben</span></label><button class="web-show" type="button" aria-pressed="false">Zeigen</button></div>
@@ -1743,7 +1772,19 @@
         <p class="web-small">Code verloren? Dann kann niemand das Passwort zurückholen, auch VANTA nicht. Du kannst aber einen neuen Account erstellen.</p>
       </form>
 
+      <form id="web-bring" autocomplete="off" hidden>
+        <h1>Account hierher holen</h1>
+        <p>Auf dem anderen Gerät: in VANTA das <b>Profil</b> öffnen, den Account einpacken und die Datei auf dieses Gerät schicken. Dann suchst du sie hier aus, und alles ist da.</p>
+        <label class="field"><span class="field-label">Umzugsdatei (endet auf .vanta)</span><input name="file" type="file" class="file-input" required></label>
+        <label class="field"><span class="field-label">Passwort der Datei</span><input name="password" type="password" data-secret maxlength="64" required autocomplete="current-password"></label>
+        <div class="web-line"><label class="web-check"><input type="checkbox" name="stay" checked><span>Angemeldet bleiben</span></label><button class="web-show" type="button" aria-pressed="false">Zeigen</button></div>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn-primary" type="submit"><span>Account holen</span></button>
+        <button class="web-link" type="button" id="web-bring-back">Zurück</button>
+      </form>
+
       <section id="web-code" hidden>
+        <p class="web-came" id="web-code-came" role="status" hidden></p>
         <h1>Dein Notfall-Code</h1>
         <p>Schreib ihn auf und leg ihn an einen sicheren Ort. Vergisst du dein Passwort, kommst du nur damit wieder in deinen Account. VANTA zeigt ihn nur jetzt.</p>
         <p class="web-code-text" id="web-code-text"></p>
@@ -1761,6 +1802,7 @@
         <p class="form-error" role="alert" hidden></p>
         <button class="btn-primary" type="submit"><span>Passwort festlegen</span></button>
       </form>
+      <button class="web-link web-bring-open" type="button" id="web-bring-open">Account von einem anderen Gerät holen</button>
     </div>
   </div>
   <div class="web-full" id="web-elsewhere" hidden>
