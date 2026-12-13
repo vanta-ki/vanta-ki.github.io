@@ -272,8 +272,8 @@
           <section class="remind-ask" aria-labelledby="remind-ask-home" hidden>
             <svg class="icon remind-ask-icon" aria-hidden="true"><use href="#i-bell"/></svg>
             <div class="remind-ask-text">
-              <h2 class="remind-ask-title" id="remind-ask-home">Erinnerungen an deine Termine?</h2>
-              <p>Darf VANTA dir eine Nachricht schicken, bevor ein Termin anfängt? Du kannst das jederzeit im Profil ändern.</p>
+              <h2 class="remind-ask-title" id="remind-ask-home">Erinnerungen an Termine und Aufgaben?</h2>
+              <p>Darf VANTA dir eine Nachricht schicken, bevor ein Termin anfängt oder wenn morgen noch Aufgaben offen sind? Du kannst das jederzeit im Profil ändern.</p>
             </div>
             <div class="remind-ask-actions">
               <button class="ghost-btn" type="button" data-remind-answer="no">Nein, danke</button>
@@ -594,8 +594,8 @@
         <section class="remind-ask" aria-labelledby="remind-ask-calendar" hidden>
           <svg class="icon remind-ask-icon" aria-hidden="true"><use href="#i-bell"/></svg>
           <div class="remind-ask-text">
-            <h2 class="remind-ask-title" id="remind-ask-calendar">Erinnerungen an deine Termine?</h2>
-            <p>Darf VANTA dir eine Nachricht schicken, bevor ein Termin anfängt? Du kannst das jederzeit im Profil ändern.</p>
+            <h2 class="remind-ask-title" id="remind-ask-calendar">Erinnerungen an Termine und Aufgaben?</h2>
+            <p>Darf VANTA dir eine Nachricht schicken, bevor ein Termin anfängt oder wenn morgen noch Aufgaben offen sind? Du kannst das jederzeit im Profil ändern.</p>
           </div>
           <div class="remind-ask-actions">
             <button class="ghost-btn" type="button" data-remind-answer="no">Nein, danke</button>
@@ -865,7 +865,7 @@
               </li>
               <li><button class="ghost-btn small-btn" type="button" id="remind-test">Test-Nachricht schicken</button> Kommt sie auf dem Handy an, ist alles fertig.</li>
             </ol>
-            <p class="profile-note remind-privacy" id="remind-privacy" hidden>Der Text der Erinnerung (Termin und Uhrzeit) läuft über den kostenlosen Dienst ntfy.sh. Das Thema ist wie ein Passwort: Gib es niemandem. Die Nachricht kommt, solange dieser PC an ist und VANTA läuft.</p>
+            <p class="profile-note remind-privacy" id="remind-privacy" hidden>Der Text der Erinnerung (Termin mit Uhrzeit oder Name der Aufgabe) läuft über den kostenlosen Dienst ntfy.sh. Das Thema ist wie ein Passwort: Gib es niemandem. Die Nachricht kommt, solange dieser PC an ist und VANTA läuft.</p>
             <button class="ghost-btn small-btn" type="button" id="remind-disconnect" hidden>Handy trennen</button>
           </li>
         </ol>
@@ -1001,7 +1001,7 @@
         <section class="card profile-card" aria-labelledby="remind-title" id="remind-card">
           <div class="card-head"><h2 class="card-title plain-title" id="remind-title">Erinnerungen</h2></div>
           <p class="profile-note" id="remind-status"></p>
-          <div class="segmented" role="radiogroup" aria-label="Erinnerungen an Termine">
+          <div class="segmented" role="radiogroup" aria-label="Erinnerungen">
             <button type="button" role="radio" class="segment" data-remind-enabled="true"><span>An</span></button>
             <button type="button" role="radio" class="segment" data-remind-enabled="false"><span>Aus</span></button>
           </div>
@@ -1018,9 +1018,17 @@
             <div class="remind-choice">
               <p class="field-label" id="remind-allday-label">Ganztägige Termine (z. B. eine Klassenarbeit)</p>
               <div class="segmented segmented-wrap" role="radiogroup" aria-labelledby="remind-allday-label">
-                <button type="button" role="radio" class="segment" data-remind-allday="evening"><span>Am Vortag, 18 Uhr</span></button>
-                <button type="button" role="radio" class="segment" data-remind-allday="morning"><span>Am Tag, 7 Uhr</span></button>
+                <button type="button" role="radio" class="segment" data-remind-allday="evening"><span>Am Vortag, 18&nbsp;Uhr</span></button>
+                <button type="button" role="radio" class="segment" data-remind-allday="morning"><span>Am Tag, 7&nbsp;Uhr</span></button>
                 <button type="button" role="radio" class="segment" data-remind-allday="off"><span>Keine</span></button>
+              </div>
+            </div>
+            <div class="remind-choice">
+              <p class="field-label" id="remind-tasks-label">Offene Aufgaben und Hausaufgaben mit Datum</p>
+              <div class="segmented segmented-wrap" role="radiogroup" aria-labelledby="remind-tasks-label">
+                <button type="button" role="radio" class="segment" data-remind-tasks="evening"><span>Am Vortag, 18&nbsp;Uhr</span></button>
+                <button type="button" role="radio" class="segment" data-remind-tasks="morning"><span>Am Tag, 7&nbsp;Uhr</span></button>
+                <button type="button" role="radio" class="segment" data-remind-tasks="off"><span>Keine</span></button>
               </div>
             </div>
 
@@ -1081,11 +1089,24 @@
         </section>
         <section class="card profile-card" aria-labelledby="move-title" id="move-card">
           <div class="card-head"><h2 class="card-title plain-title" id="move-title">Account mitnehmen</h2></div>
-          <p class="profile-note">Nimm alles auf ein anderes Gerät mit: Aufgaben, Termine, Einkauf, Gemerktes, Dateien und den Chat mit VANTA AI. VANTA packt deinen Account in eine verschlüsselte Datei. Auf dem anderen Gerät holst du sie in VANTA oder VANTA Web herein.</p>
+          <p class="profile-note">Nimm alles mit: Aufgaben, Termine, Einkauf, Gemerktes, Dateien und den Chat mit VANTA AI. In VANTA Web in diesem Browser geht das direkt, ohne Datei. Für ein anderes Gerät packt VANTA deinen Account in eine verschlüsselte Datei, die du dort in VANTA oder VANTA Web hereinholst.</p>
           <div class="session-actions">
+            <button class="ghost-btn" type="button" id="move-web-open" aria-expanded="false" aria-controls="form-move-web"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span>Direkt in VANTA Web öffnen</span></button>
             <button class="ghost-btn" type="button" id="move-out-open" aria-expanded="false" aria-controls="form-move-out"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg><span>Account einpacken</span></button>
             <button class="ghost-btn" type="button" id="move-in-open" aria-expanded="false" aria-controls="form-move-in"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span>Account hierher holen</span></button>
           </div>
+          <form class="stack-form move-form" id="form-move-web" autocomplete="off" hidden>
+            <p class="profile-note">VANTA öffnet VANTA Web in einem neuen Tab und gibt deinen Account direkt hinüber, ohne Datei. Dort meldest du dich danach mit demselben Namen und derselben PIN an wie hier.</p>
+            <input class="visually-hidden" name="username" autocomplete="username" tabindex="-1" aria-hidden="true">
+            <label class="field"><span class="field-label">Deine PIN</span><input name="pin" type="password" inputmode="numeric" autocomplete="current-password" minlength="4" maxlength="8" pattern="[0-9]{4,8}" required></label>
+            <p class="form-error" id="move-web-error" role="alert" hidden></p>
+            <button class="btn-primary" type="submit"><span>Einpacken</span></button>
+          </form>
+          <div class="move-done" id="move-web-done" hidden>
+            <p class="profile-note" id="move-web-text" role="status"></p>
+            <button class="btn-primary" type="button" id="move-web-go"><span>Jetzt in VANTA Web öffnen</span></button>
+          </div>
+          <p class="profile-note" id="move-web-app" role="status" hidden></p>
           <form class="stack-form move-form" id="form-move-out" autocomplete="off" hidden>
             <input class="visually-hidden" name="username" autocomplete="username" tabindex="-1" aria-hidden="true">
             <label class="field"><span class="field-label">Deine PIN</span><input name="pin" type="password" inputmode="numeric" autocomplete="current-password" minlength="4" maxlength="8" pattern="[0-9]{4,8}" required></label>
@@ -1781,6 +1802,15 @@
         <p class="form-error" role="alert" hidden></p>
         <button class="btn-primary" type="submit"><span>Account holen</span></button>
         <button class="web-link" type="button" id="web-bring-back">Zurück</button>
+      </form>
+
+      <form id="web-direct" autocomplete="off" hidden>
+        <h1 id="web-direct-title">Dein Account kommt …</h1>
+        <p id="web-direct-text">Einen Moment, VANTA Web holt ihn von deiner VANTA am Computer.</p>
+        <label class="field" id="web-direct-field" hidden><span class="field-label">Passwort von diesem Account hier</span><input name="password" type="password" data-secret maxlength="64" autocomplete="current-password"></label>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn-primary" type="submit" id="web-direct-go" hidden><span>Account holen</span></button>
+        <button class="web-link" type="button" id="web-direct-no" hidden>Nein, nicht holen</button>
       </form>
 
       <section id="web-code" hidden>
