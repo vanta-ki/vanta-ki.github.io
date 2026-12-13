@@ -589,7 +589,9 @@
           <label class="field field-grow"><span class="field-label">Neuer Termin</span><input name="title" maxlength="200" placeholder="z. B. Zahnarzt" required></label>
           <label class="field"><span class="field-label">Datum</span><input name="date" type="date" required></label>
           <label class="field"><span class="field-label">Uhrzeit (optional)</span><input name="time" type="time"></label>
+          <label class="field remind-field"><span class="field-label">Erinnerung</span><select name="remind" data-remind-select></select></label>
           <button class="btn-primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Eintragen</span></button>
+          <p class="remind-hint" data-remind-hint role="status"></p>
         </form>
         <section class="remind-ask" aria-labelledby="remind-ask-calendar" hidden>
           <svg class="icon remind-ask-icon" aria-hidden="true"><use href="#i-bell"/></svg>
@@ -1602,6 +1604,10 @@
           <div class="edit-row">
             <label class="field" id="edit-date-field"><span class="field-label" id="edit-date-label">Datum</span><input name="date" type="date"></label>
             <label class="field" id="edit-time-field"><span class="field-label">Uhrzeit (optional)</span><input name="time" type="time"></label>
+          </div>
+          <div id="edit-remind-field">
+            <label class="field"><span class="field-label">Erinnerung</span><select name="remind" data-remind-select></select></label>
+            <p class="remind-hint" data-remind-hint role="status"></p>
           </div>
           <p class="form-error" id="edit-error" role="alert" hidden></p>
           <div class="confirm-actions">
